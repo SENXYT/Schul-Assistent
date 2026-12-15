@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ANBIETER, type AnbieterId } from '../lib/ki/anbieter'
+import { ANBIETER, ladeModellListe, modelleFuerAuswahl, waehleModelle, type AnbieterId, type ModellInfo } from '../lib/ki/anbieter'
 import {
   cacheLeeren,
   frageKI,
@@ -26,6 +26,8 @@ export default function KiEinstellungen() {
   const [offen, setOffen] = useState<AnbieterId | null>(null) // welcher Anbieter ist aufgeklappt
   const [testMeldung, setTestMeldung] = useState<Partial<Record<AnbieterId, string>>>({})
   const [meldung, setMeldung] = useState('')
+  // Modelle, die der Anbieter gerade anbietet (werden beim Aufklappen geladen)
+  const [modelle, setModelle] = useState<Partial<Record<AnbieterId, ModellInfo[] | 'laedt' | string>>>({})
 
   // Alles aus der Datenbank (neu) laden
   async function neuLaden() {
@@ -98,6 +100,20 @@ export default function KiEinstellungen() {
       setTestMeldung((t) => ({ ...t, [id]: 'Fehler: ' + (fehler as Error).message.replace('Kein Anbieter konnte antworten:\n• ', '') }))
     }
     await neuLaden() // Modelle könnten automatisch neu gewählt worden sein
+  }
+
+  // Aufklappen: aktuelle Modell-Liste beim Anbieter abfragen
+  async function aufklappen(id: AnbieterId) {
+    if (offen === id) return setOffen(null)
+    setOffen(id)
+    if (Array.isArray(modelle[id])) return
+    setModelle((m) => ({ ...m, [id]: 'laedt' }))
+    try {
+      const liste = await ladeModellListe(id, await ladeSchluessel(id), AbortSignal.timeout(20000))
+      setModelle((m) => ({ ...m, [id]: modelleFuerAuswahl(id, liste) }))
+    } catch (f) {
+      setModelle((m) => ({ ...m, [id]: 'Fehler: Modell-Liste konnte nicht geladen werden (' + (f as Error).message + ')' }))
+    }
   }
 
   async function modelleNeu(id: AnbieterId) {
@@ -182,6 +198,7 @@ export default function KiEinstellungen() {
                   {e.tageslimit > 0 ? ` / ${e.tageslimit}` : ''} Anfragen
                   {e.bildModell.trim() ? ' · versteht Bilder' : ''}
                 </span>
+                <span className="leise klein umbruch">Modell: {e.modell || 'keins'}</span>
               </div>
             </div>
             <div className="knopfgruppe ki-knoepfe">
@@ -198,8 +215,8 @@ export default function KiEinstellungen() {
               >
                 Runter
               </button>
-              <button className="knopf klein-knopf" onClick={() => setOffen(istOffen ? null : e.id)} aria-expanded={istOffen}>
-                {istOffen ? 'Weniger' : 'Mehr'}
+              <button className="knopf klein-knopf" onClick={() => aufklappen(e.id)} aria-expanded={istOffen}>
+                {istOffen ? 'Zuklappen' : 'Modelle wählen'}
               </button>
             </div>
             {testMeldung[e.id] && <p className="umbruch ki-test-meldung">{testMeldung[e.id]}</p>}
@@ -211,29 +228,12 @@ export default function KiEinstellungen() {
                   Anbieter benutzen
                 </label>
 
-                <p className="leise klein">Für Fortgeschrittene – normalerweise musst du hier nichts ändern.</p>
-
-                <label className="feld">
-                  Modell für Text {e.automatisch !== false && <span className="leise klein">(automatisch gewählt)</span>}
-                  <input
-                    value={e.modell}
-                    onChange={(ev) => feldAendern(e.id, { modell: ev.target.value, automatisch: false })}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                  />
-                </label>
-
-                <label className="feld">
-                  Modell für Bilder <span className="leise klein">(leer = keine Bilder an diesen Anbieter)</span>
-                  <input
-                    value={e.bildModell}
-                    onChange={(ev) => feldAendern(e.id, { bildModell: ev.target.value, automatisch: false })}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                  />
-                </label>
+                <ModellAuswahl
+                  einstellung={e}
+                  modelle={modelle[e.id]}
+                  aendern={(feld) => feldAendern(e.id, feld)}
+                  automatisch={() => modelleNeu(e.id)}
+                />
 
                 <label className="feld">
                   Eigenes Tageslimit <span className="leise klein">(0 = keins)</span>
@@ -247,9 +247,6 @@ export default function KiEinstellungen() {
                 </label>
 
                 <div className="knopfgruppe">
-                  <button className="knopf" onClick={() => modelleNeu(e.id)}>
-                    Modelle automatisch wählen
-                  </button>
                   <button className="knopf gefahr" onClick={() => entfernen(e.id)}>
                     Schlüssel löschen
                   </button>
@@ -292,5 +289,75 @@ export default function KiEinstellungen() {
       </div>
       {meldung && <p className="meldung">{meldung}</p>}
     </div>
+  )
+}
+
+// ---------- Auswahl der Modelle (aus der aktuellen Liste des Anbieters) ----------
+
+const AUTO = '__automatisch__'
+const KEINE = '__keine__'
+
+interface AuswahlProps {
+  einstellung: AnbieterEinstellung
+  modelle: ModellInfo[] | 'laedt' | string | undefined
+  aendern: (feld: Partial<AnbieterEinstellung>) => void
+  automatisch: () => void
+}
+
+function ModellAuswahl({ einstellung: e, modelle, aendern, automatisch }: AuswahlProps) {
+  if (modelle === undefined || modelle === 'laedt') return <p className="leise">Lade die aktuellen Modelle des Anbieters …</p>
+  if (typeof modelle === 'string') return <p className="meldung umbruch">{modelle}</p>
+
+  const auto = e.automatisch !== false
+  const empfohlen = waehleModelle(e.id, modelle) // was "Automatisch" gerade nehmen würde
+  const mitBild = modelle.filter((m) => m.bild)
+  // Falls das eingetragene Modell nicht (mehr) in der Liste steht, trotzdem anzeigen
+  const fehlt = (id: string, liste: ModellInfo[]) => id && !liste.some((m) => m.id === id)
+
+  return (
+    <>
+      <label className="feld">
+        Modell für Text
+        <select
+          value={auto ? AUTO : e.modell}
+          onChange={(ev) => (ev.target.value === AUTO ? automatisch() : aendern({ modell: ev.target.value, automatisch: false }))}
+        >
+          <option value={AUTO}>Automatisch (empfohlen) – {empfohlen.modell || 'keins'}</option>
+          {!auto && fehlt(e.modell, modelle) && <option value={e.modell}>{e.modell} (nicht mehr angeboten)</option>}
+          {modelle.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.id}
+              {m.id === empfohlen.modell ? ' – empfohlen' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="feld">
+        Modell für Bilder (Screenshots)
+        <select
+          value={auto ? AUTO : e.bildModell.trim() ? e.bildModell : KEINE}
+          onChange={(ev) => {
+            const v = ev.target.value
+            if (v === AUTO) automatisch()
+            else aendern({ bildModell: v === KEINE ? '' : v, automatisch: false })
+          }}
+        >
+          <option value={AUTO}>Automatisch (empfohlen) – {empfohlen.bildModell || 'keine Bilder'}</option>
+          <option value={KEINE}>Keine Bilder an diesen Anbieter</option>
+          {!auto && fehlt(e.bildModell, mitBild) && <option value={e.bildModell}>{e.bildModell} (nicht in der Liste)</option>}
+          {mitBild.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.id}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="leise klein">
+        Die Liste kommt direkt vom Anbieter und ist damit immer aktuell
+        {e.id === 'openrouter' ? ' (nur kostenlose Modelle)' : ''}. „Automatisch“ wählt ein schnelles Modell mit
+        großzügigem Gratis-Limit und wechselt selbst, wenn es verschwindet.
+      </p>
+    </>
   )
 }

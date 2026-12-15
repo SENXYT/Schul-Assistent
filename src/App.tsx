@@ -8,6 +8,8 @@ import Lernen from './pages/Lernen'
 import Fragen from './pages/Fragen'
 import Termine from './pages/Termine'
 import Suche from './pages/Suche'
+import Klausuren from './pages/Klausuren'
+import Klausur from './pages/Klausur'
 import Einstellungen from './pages/Einstellungen'
 
 // Hier steht, welche Adresse welche Seite zeigt
@@ -20,6 +22,8 @@ export default function App() {
         <Route path="notizen" element={<Notizen />} />
         <Route path="notizen/:id" element={<Mitschrift />} />
         <Route path="termine" element={<Termine />} />
+        <Route path="klausuren" element={<Klausuren />} />
+        <Route path="klausuren/:id" element={<Klausur />} />
         <Route path="fragen" element={<Fragen />} />
         <Route path="suche" element={<Suche />} />
         <Route path="lernen" element={<Lernen />} />

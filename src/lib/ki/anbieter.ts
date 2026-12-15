@@ -216,6 +216,8 @@ export async function ladeModellListe(id: AnbieterId, schluessel: string, signal
     const daten = await leseJson(antwort)
     return (daten?.models ?? [])
       .filter((m: any) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
+      // Modelle, die nur Bilder/Ton erzeugen oder Spezialaufgaben haben, sind für uns nutzlos
+      .filter((m: any) => !/tts|image|audio|live|embedding|aqa|robotics|computer-use|veo|imagen|learnlm/i.test(m.name))
       .map((m: any) => ({ id: String(m.name).replace(/^models\//, ''), bild: true }))
   }
   const adresse = {
@@ -281,4 +283,14 @@ export function waehleModelle(id: AnbieterId, modelle: ModellInfo[]): { modell: 
     modell: nachVorliebe(modelle, vorlieben),
     bildModell: mitBild.length ? nachVorliebe(mitBild, vorlieben) : '',
   }
+}
+
+// Liste für die Auswahl in den Einstellungen: empfohlene Modelle zuerst, dann der Rest nach Name.
+export function modelleFuerAuswahl(id: AnbieterId, modelle: ModellInfo[]): ModellInfo[] {
+  const rang = (m: ModellInfo) => {
+    if (id === 'gemini') return /flash/.test(m.id) && !/lite|preview|exp/.test(m.id) ? 0 : /pro/.test(m.id) ? 1 : 2
+    const i = VORLIEBEN[id].findIndex((muster) => muster.test(m.id))
+    return i === -1 ? 99 : i
+  }
+  return [...modelle].sort((a, b) => rang(a) - rang(b) || b.id.localeCompare(a.id))
 }

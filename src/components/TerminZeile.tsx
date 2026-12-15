@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { db, type Fach, type Termin } from '../db/db'
 import { datumSchoen } from '../lib/notizen'
 import { artName, tageBis, wannText } from '../lib/termine'
@@ -37,6 +38,11 @@ export default function TerminZeile({ termin: t, fach, aendern }: Props) {
           )}
         </div>
       </div>
+      {t.art === 'klausur' && (
+        <Link to={`/klausuren/${t.id}`} className="knopf klein-knopf link-knopf">
+          Lernplan
+        </Link>
+      )}
       {aendern && (
         <button className="knopf klein-knopf" onClick={() => aendern(t)}>
           Ändern

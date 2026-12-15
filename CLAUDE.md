@@ -98,4 +98,10 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   jeder Mitschrift), Hinweis "Heute dran" auf Start. KI-Einrichtung vereinfacht: nur Schlüssel einfügen → Anbieter wird am Anfang erkannt
   (AIza/gsk_/sk-or-/32 Zeichen = Mistral), Modelle per Modell-Liste automatisch gewählt (Feld `automatisch`), bei 404 wählt der Router selbst neu.
   Mistral geprüft: Gratis-Tarif "Experiment" existiert, CORS erlaubt → bleibt. Alte OpenRouter-Gratis-Modelle gab es nicht mehr (jetzt automatisch).
+- Schritt 8 fertig: Klausurplaner (#/klausuren, #/klausuren/:id, src/lib/klausuren.ts). Klausur = Termin art 'klausur' mit neuen Feldern
+  themen + lernplan (ohne DB-Version). Lernplan einfach (Themen erarbeiten → üben → Gesamtwiederholung) oder per KI (JSON), abhaken,
+  eigene Schritte, Themen aus Mitschrift-Titeln, Karte "Klausuren" auf Start (src/components/LernplanHeute.tsx), Links ?fach= zu Lernen/Notizen.
+  Dazu: Modelle in den KI-Einstellungen per Auswahlliste (live vom Anbieter, "Automatisch" empfohlen). Spracheingabe kann jetzt Groq Whisper
+  (Aufnahme in Stücken an Sprechpausen, Einstellung "Spracheingabe"), Browser-Erkennung übernimmt beim Stoppen auch nicht fertigen Text.
+  Offen: Whisper nur mit Test-Mikrofon + simulierter Antwort getestet.
 - Offen: A/B-Wochen werden noch nicht unterstützt. Mit echten Schlüsseln noch nicht geprüft (nur simuliert). JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

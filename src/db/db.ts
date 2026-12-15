@@ -51,6 +51,16 @@ export interface Termin {
   erledigt: boolean
   notiz?: string // Zusatz, z. B. "S. 54 Nr. 3a–c" (seit Schritt 6)
   erstelltAm?: number // seit Schritt 6
+  // Nur bei Klausuren (seit Schritt 8, ohne neue DB-Version, weil nicht durchsucht wird):
+  themen?: string // Themen der Klausur, eins pro Zeile
+  lernplan?: LernSchritt[]
+}
+
+// Ein Schritt im Lernplan einer Klausur
+export interface LernSchritt {
+  datum: string // an welchem Tag
+  text: string // was zu tun ist
+  erledigt: boolean
 }
 
 // Eine Stunde im Stundenplan: an welchem Tag, in welcher Stunde, welches Fach.

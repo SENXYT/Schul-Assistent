@@ -266,6 +266,7 @@ a {
   accent-color: var(--akzent);
 }
 input:not([type='checkbox']),
+select,
 textarea {
   font: inherit;
   font-size: 16px; /* ab 16px zoomt Safari beim Antippen nicht hinein */
@@ -278,6 +279,7 @@ textarea {
   width: 100%;
 }
 input:focus,
+select:focus,
 textarea:focus {
   outline: 2px solid var(--akzent);
   outline-offset: -1px;
@@ -354,9 +356,9 @@ details.karte[open] > summary h2::before {
   .nav-punkt.active {
     border-top-color: var(--akzent);
   }
-  /* 8 Menüpunkte: in der schmalen Leiste kurze Namen und etwas kleinere Schrift */
+  /* 9 Menüpunkte: in der schmalen Leiste kurze Namen und etwas kleinere Schrift */
   .nav-punkt {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     padding: 0 2px;
   }
   .nav-name {
@@ -961,4 +963,14 @@ mark {
 .bewertung .knopf.haupt span {
   color: inherit;
   opacity: 0.85;
+}
+
+/* ---------- Klausurplaner ---------- */
+.lernplan-heute {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.termin-zeile.ohne-haken {
+  padding-left: 12px;
 }

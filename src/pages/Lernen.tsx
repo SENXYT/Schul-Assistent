@@ -14,7 +14,8 @@ export default function Lernen() {
   const startNotiz = Number(parameter.get('notiz')) || undefined
 
   const [abfrage, setAbfrage] = useState<Karte[] | null>(null) // läuft gerade eine Abfrage?
-  const [fachFilter, setFachFilter] = useState<number | null>(null)
+  // "#/lernen?fach=3" öffnet gleich gefiltert (z. B. vom Klausurplaner)
+  const [fachFilter, setFachFilter] = useState<number | null>(Number(parameter.get('fach')) || null)
   const [neu, setNeu] = useState(false)
   const [bearbeiten, setBearbeiten] = useState<Karte | null>(null)
   const [suche, setSuche] = useState('')

@@ -7,6 +7,7 @@ import JetztKarte from '../components/JetztKarte'
 import NeueMitschrift from '../components/NeueMitschrift'
 import SchnellFragen from '../components/SchnellFragen'
 import TermineVorschau from '../components/TermineVorschau'
+import LernplanHeute from '../components/LernplanHeute'
 
 export default function Start() {
   // useLiveQuery: aktualisiert sich automatisch, wenn sich die Datenbank ändert
@@ -28,6 +29,8 @@ export default function Start() {
       <JetztKarte />
 
       <TermineVorschau />
+
+      <LernplanHeute />
 
       {(anzahl?.faellig ?? 0) > 0 && (
         <section className="karte">

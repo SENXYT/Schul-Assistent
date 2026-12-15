@@ -3,6 +3,8 @@ import { exportieren, importieren } from '../db/backup'
 import { ladeThema, setzeThema, type Thema } from '../lib/theme'
 import KiEinstellungen from '../components/KiEinstellungen'
 import KiTest from '../components/KiTest'
+import { db } from '../db/db'
+import { EINSTELLUNG_SPRACHE, useSpracheArt, type SpracheArt } from '../lib/sprache'
 
 export default function Einstellungen() {
   const [thema, setThemaState] = useState<Thema>(ladeThema())
@@ -70,10 +72,53 @@ export default function Einstellungen() {
         <KiEinstellungen />
       </section>
 
+      <SpracheEinstellung />
+
       <section className="karte">
         <h2>KI ausprobieren</h2>
         <KiTest />
       </section>
     </div>
+  )
+}
+
+// Welche Spracherkennung soll die Spracheingabe nutzen?
+function SpracheEinstellung() {
+  const { art, gewaehlt, geladen } = useSpracheArt()
+  if (!geladen) return null
+  const wahl: { id: SpracheArt; name: string }[] = [
+    { id: 'automatisch', name: 'Automatisch' },
+    { id: 'groq', name: 'Groq Whisper' },
+    { id: 'browser', name: 'Browser' },
+  ]
+  return (
+    <section className="karte">
+      <h2>Spracheingabe</h2>
+      <div className="knopfgruppe" role="radiogroup" aria-label="Spracherkennung">
+        {wahl.map((w) => (
+          <button
+            key={w.id}
+            role="radio"
+            aria-checked={gewaehlt === w.id}
+            className={gewaehlt === w.id ? 'knopf aktiv' : 'knopf'}
+            onClick={() => db.einstellungen.put({ schluessel: EINSTELLUNG_SPRACHE, wert: w.id })}
+          >
+            {w.name}
+          </button>
+        ))}
+      </div>
+      <p className="leise klein">
+        Groq Whisper erkennt sehr genau und braucht den Groq-Schlüssel (oben). Der Ton geht nur zum Erkennen an Groq und wird
+        nirgends gespeichert. „Browser“ nutzt die eingebaute Erkennung von Chrome bzw. Safari. „Automatisch“ nimmt Groq, wenn
+        ein Schlüssel da ist.
+      </p>
+      <p className={art ? '' : 'meldung'}>
+        {art === 'groq'
+          ? 'Benutzt gerade: Groq Whisper.'
+          : art === 'browser'
+            ? 'Benutzt gerade: Spracherkennung des Browsers.'
+            : 'Fehler: Die gewählte Spracheingabe geht auf diesem Gerät nicht (Groq-Schlüssel fehlt oder Browser kann es nicht).'}
+      </p>
+    </section>
   )
 }

@@ -6,7 +6,7 @@ import { frageKI } from '../lib/ki/router'
 import { verkleinereBild } from '../lib/ki/bild'
 import { passendesFach, useJetzt } from '../lib/stundenplan'
 import { neueNotiz } from '../lib/notizen'
-import { useSpracheingabe, spracheVerfuegbar } from '../lib/sprache'
+import { useSpracheingabe } from '../lib/sprache'
 import {
   bildAusZwischenablage,
   gespraechAlsText,
@@ -297,6 +297,7 @@ export default function Fragen() {
             <div className="klein leise">{sprache.zwischentext || 'Sprich jetzt …'}</div>
           </div>
         )}
+        {sprache.verarbeitet && <p className="leise klein" role="status">Text wird erkannt …</p>}
         {sprache.fehler && <p className="meldung">Fehler: {sprache.fehler}</p>}
         <textarea
           rows={3}
@@ -317,7 +318,7 @@ export default function Fragen() {
           <button className="knopf haupt" onClick={() => senden(frage)} disabled={!darfSenden}>
             {laedt ? 'Denke nach …' : 'Senden'}
           </button>
-          {spracheVerfuegbar &&
+          {sprache.verfuegbar &&
             (sprache.aktiv ? (
               <button className="knopf gefahr" onClick={sprache.stoppen}>
                 Aufnahme stoppen

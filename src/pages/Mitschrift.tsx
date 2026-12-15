@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, wirdGenutzt, type Notiz } from '../db/db'
-import { useSpracheingabe, spracheHinweis, spracheVerfuegbar } from '../lib/sprache'
+import { useSpracheingabe, spracheHinweis } from '../lib/sprache'
 import { datumSchoen, neueNotiz } from '../lib/notizen'
 import { fasseNotizZusammen } from '../lib/zusammenfassung'
 import Markdown from '../components/Markdown'
@@ -80,7 +80,7 @@ export default function Mitschrift() {
   }
 
   const fach = faecher?.find((f) => f.id === notiz.fachId)
-  const hinweis = spracheHinweis()
+  const hinweis = spracheHinweis(sprache.art)
 
   return (
     <div className="seite">
@@ -140,7 +140,7 @@ export default function Mitschrift() {
             />
 
             {/* Spracheingabe */}
-            {spracheVerfuegbar && (
+            {sprache.verfuegbar && (
               <div className="knopfgruppe" style={{ marginTop: 0 }}>
                 {sprache.aktiv ? (
                   <button className="knopf gefahr" onClick={sprache.stoppen}>
@@ -161,6 +161,7 @@ export default function Mitschrift() {
                 <div className="klein leise">{sprache.zwischentext || 'Sprich jetzt … („neue Zeile“, „neuer Absatz“ gehen auch)'}</div>
               </div>
             )}
+            {sprache.verarbeitet && <p className="leise klein" role="status">Text wird erkannt …</p>}
 
             {sprache.fehler && <p className="meldung">Fehler: {sprache.fehler}</p>}
             {hinweis && !sprache.aktiv && <p className="leise klein">{hinweis}</p>}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, wirdGenutzt } from '../db/db'
 import { datumSchoen, heuteISO, leereNotizenLoeschen, neueNotiz, notizTitel } from '../lib/notizen'
@@ -10,7 +10,9 @@ import Zusammenfassung from '../components/Zusammenfassung'
 // Liste aller Mitschriften, neueste zuerst. Filter nach Fach und einfache Suche.
 
 export default function Notizen() {
-  const [fachFilter, setFachFilter] = useState<number | null>(null)
+  const [parameter] = useSearchParams()
+  // "#/notizen?fach=3" öffnet gleich gefiltert (z. B. vom Klausurplaner)
+  const [fachFilter, setFachFilter] = useState<number | null>(Number(parameter.get('fach')) || null)
   const [suche, setSuche] = useState('')
   const navigate = useNavigate()
 

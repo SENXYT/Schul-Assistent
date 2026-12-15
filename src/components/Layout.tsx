@@ -9,6 +9,7 @@ const menue = [
   { pfad: '/faecher', name: 'Fächer' },
   { pfad: '/notizen', name: 'Notizen' },
   { pfad: '/termine', name: 'Termine' },
+  { pfad: '/klausuren', name: 'Klausuren', kurz: 'Klausur' },
   { pfad: '/fragen', name: 'Fragen' },
   { pfad: '/lernen', name: 'Lernen' },
   { pfad: '/suche', name: 'Suche' },
