@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { exportieren, importieren } from '../db/backup'
 import { ladeThema, setzeThema, type Thema } from '../lib/theme'
+import KiEinstellungen from '../components/KiEinstellungen'
+import KiTest from '../components/KiTest'
 
 export default function Einstellungen() {
   const [thema, setThemaState] = useState<Thema>(ladeThema())
@@ -65,7 +67,12 @@ export default function Einstellungen() {
 
       <section className="karte">
         <h2>KI-Anbieter</h2>
-        <p className="leise">Kommt in Schritt 2: Hier trägst du deine API-Schlüssel ein.</p>
+        <KiEinstellungen />
+      </section>
+
+      <section className="karte">
+        <h2>KI ausprobieren</h2>
+        <KiTest />
       </section>
     </div>
   )

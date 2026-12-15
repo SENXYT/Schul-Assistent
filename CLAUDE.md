@@ -51,4 +51,8 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
 ## Stand
 - Schritt 1 fertig: Gerüst, PWA (Manifest, Offline, iPad-Homescreen), Dexie-Datenbank mit Tabellen
   faecher/notizen/karten/termine/einstellungen, Export/Import (Einstellungen), Dunkelmodus, Navigation, Pages-Deploy.
-- Offen: Seiten Fächer/Notizen/Lernen sind noch Platzhalter.
+- Schritt 2 fertig: KI-Router (src/lib/ki: Gemini/Groq/Mistral/OpenRouter, Reihenfolge, Wechsel bei 429/Fehler,
+  Bild-Verkleinerung, Text-Kürzung, Antwort-Cache in Tabelle kiCache, Tageszähler + eigenes Limit), Einstellungen
+  mit Schlüsseln (geheim_*), Test-Knopf, Testfeld mit Markdown + KaTeX (src/components/Markdown.tsx).
+- Offen: Seiten Fächer/Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
+  Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

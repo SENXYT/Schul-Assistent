@@ -30,7 +30,7 @@ export default defineConfig({
       },
       workbox: {
         // Alles, was die App zum Starten braucht, wird für offline gespeichert
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
       },
     }),
   ],

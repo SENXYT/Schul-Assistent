@@ -42,12 +42,21 @@ export interface Einstellung {
   wert: unknown
 }
 
+// Zwischenspeicher für KI-Antworten (spart Anfragen). Kommt nicht in die Sicherung.
+export interface KiCache {
+  schluessel: string // Fingerabdruck der Frage
+  antwort: string
+  anbieter: string
+  zeit: number
+}
+
 export const db = new Dexie('schul-assistent') as Dexie & {
   faecher: EntityTable<Fach, 'id'>
   notizen: EntityTable<Notiz, 'id'>
   karten: EntityTable<Karte, 'id'>
   termine: EntityTable<Termin, 'id'>
   einstellungen: EntityTable<Einstellung, 'schluessel'>
+  kiCache: EntityTable<KiCache, 'schluessel'>
 }
 
 // Version 1 des Datenbank-Aufbaus. "++id" = Nummer wird automatisch vergeben,
@@ -58,4 +67,9 @@ db.version(1).stores({
   karten: '++id, fachId, faelligAm',
   termine: '++id, fachId, datum, art, erledigt',
   einstellungen: 'schluessel',
+})
+
+// Version 2: zusätzlich der KI-Antwort-Zwischenspeicher
+db.version(2).stores({
+  kiCache: 'schluessel, zeit',
 })

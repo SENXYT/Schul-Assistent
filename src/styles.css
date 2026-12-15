@@ -207,3 +207,156 @@ h2 {
       calc(env(safe-area-inset-left) + 16px);
   }
 }
+
+/* ---------- Schritt 2: KI-Einstellungen und Antworten ---------- */
+.klein {
+  font-size: 0.85rem;
+}
+.umbruch {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ki-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ki-anbieter {
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ki-anbieter.aus {
+  opacity: 0.6;
+}
+.ki-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.ki-nummer {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--akzent-zart);
+  color: var(--akzent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.ki-name {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.klein-knopf {
+  padding: 0 12px;
+  min-width: 48px;
+}
+.knopf:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ki-details {
+  border-top: 1px solid var(--rand);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 500;
+}
+.zeile {
+  display: flex;
+  gap: 8px;
+}
+.zeile input {
+  flex: 1;
+  min-width: 0;
+}
+.schalter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.schalter input {
+  width: 22px;
+  height: 22px;
+}
+input:not([type='checkbox']),
+textarea {
+  font: inherit;
+  font-size: 16px; /* ab 16px zoomt Safari beim Antippen nicht hinein */
+  color: var(--text);
+  background: var(--hintergrund);
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 48px;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+}
+a {
+  color: var(--akzent);
+}
+.ki-test {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vorschau {
+  max-width: 220px;
+  max-height: 160px;
+  border-radius: 10px;
+  border: 1px solid var(--rand);
+  object-fit: contain;
+}
+.antwort {
+  border-top: 1px solid var(--rand);
+  padding-top: 8px;
+}
+.markdown {
+  overflow-wrap: anywhere;
+}
+.markdown :first-child {
+  margin-top: 0;
+}
+.markdown pre,
+.markdown .katex-display {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.markdown pre {
+  background: var(--hintergrund);
+  padding: 10px;
+  border-radius: 10px;
+}
+.markdown table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid var(--rand);
+  padding: 4px 8px;
+}
