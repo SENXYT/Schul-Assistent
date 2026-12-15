@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import SchnellKnopf from './SchnellKnopf'
 
 // Die Menüpunkte. Auf breiten Bildschirmen (Querformat) als Leiste links,
 // auf schmalen (Hochformat, Split View) als Leiste unten.
@@ -6,6 +7,7 @@ const menue = [
   { pfad: '/', name: 'Start' },
   { pfad: '/faecher', name: 'Fächer' },
   { pfad: '/notizen', name: 'Notizen' },
+  { pfad: '/fragen', name: 'Fragen' },
   { pfad: '/lernen', name: 'Lernen' },
   { pfad: '/einstellungen', name: 'Einstellungen' },
 ]
@@ -24,6 +26,7 @@ export default function Layout() {
       <main className="inhalt">
         <Outlet />
       </main>
+      <SchnellKnopf />
     </div>
   )
 }

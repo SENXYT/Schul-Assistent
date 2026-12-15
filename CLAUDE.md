@@ -82,5 +82,10 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   schlägt per `passendesFach()` das aktuelle Fach vor. Spracheingabe src/lib/sprache.ts (Web Speech API, de-DE, nur manuell,
   rote Anzeige, kein Ton gespeichert, Befehle "neue Zeile"/"neuer Absatz"). Leere Mitschriften werden beim Öffnen der Liste gelöscht.
   Offen: Spracheingabe nur simuliert getestet; iPad-Homescreen-App kann sie blockieren (Hinweis + Tastatur-Mikrofon als Alternative).
+- Schritt 5 fertig: Seite Fragen (src/pages/Fragen.tsx, #/fragen): Screenshot/Foto wählen, aus Zwischenablage, Einfügen oder
+  Hineinziehen; Fach nach Stundenplan; Modus Erklären/Tutor (Hinweise statt Lösung, "Lösung zeigen"), Schnell-Antworten, Nachfragen,
+  Spracheingabe, "Als Mitschrift speichern". Gespräch in sessionStorage (src/lib/gespraech.ts, inkl. KI-Anweisungen). Schnell-Knopf
+  unten rechts auf allen Seiten (src/components/SchnellKnopf.tsx) + Karte auf Start; Android-Verknüpfungen im Manifest (langes Drücken).
+  Offen: nur mit simulierter KI getestet; Bild geht bei jeder Nachfrage mit (kostet Limit).
 - Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

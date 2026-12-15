@@ -733,3 +733,60 @@ details.karte[open] > summary h2::before {
 .aufnahme-anzeige strong {
   color: var(--gefahr);
 }
+
+/* ---------- Fragen an die KI ---------- */
+.schnell-knopf {
+  position: fixed;
+  right: calc(env(safe-area-inset-right) + 18px);
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  z-index: 40;
+  min-width: 96px;
+  border: 1px solid var(--text);
+}
+.inhalt {
+  padding-bottom: 88px; /* Platz, damit der Schnell-Knopf nichts verdeckt */
+}
+.umschalter {
+  display: flex;
+}
+.umschalter .knopf {
+  border-radius: 0;
+}
+.umschalter .knopf:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.umschalter .knopf:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-left: -1px;
+}
+.frage-bild {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  border: 1px solid var(--rand);
+  object-fit: contain;
+  margin-top: 4px;
+}
+.gespraech {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nachricht {
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  background: var(--flaeche);
+}
+.nachricht.du {
+  border-left: 4px solid var(--leise);
+  background: var(--hintergrund);
+}
+.nachricht.ki {
+  border-left: 4px solid var(--akzent);
+}
+@media (max-width: 760px) {
+  .schnell-knopf {
+    bottom: calc(env(safe-area-inset-bottom) + 66px); /* über der Menüleiste */
+  }
+}

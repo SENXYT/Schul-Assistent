@@ -27,6 +27,11 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Langes Drücken auf das App-Symbol (Android): direkt zu diesen Seiten
+        shortcuts: [
+          { name: 'Frage stellen', short_name: 'Fragen', url: './#/fragen', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Notizen', short_name: 'Notizen', url: './#/notizen', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+        ],
       },
       workbox: {
         // Alles, was die App zum Starten braucht, wird für offline gespeichert
