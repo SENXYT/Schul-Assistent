@@ -64,9 +64,9 @@ export default function KiEinstellungen() {
         { nachrichten: [{ rolle: 'user', text: 'Antworte nur mit dem Wort: OK' }] },
         { nurAnbieter: id, ohneCache: true },
       )
-      setTestMeldung((t) => ({ ...t, [id]: `✅ Funktioniert. Antwort: „${e.text.trim().slice(0, 40)}“` }))
+      setTestMeldung((t) => ({ ...t, [id]: `Funktioniert. Antwort: „${e.text.trim().slice(0, 40)}“` }))
     } catch (fehler) {
-      setTestMeldung((t) => ({ ...t, [id]: '❌ ' + (fehler as Error).message.replace('Kein Anbieter konnte antworten:\n• ', '') }))
+      setTestMeldung((t) => ({ ...t, [id]: 'Fehler: ' + (fehler as Error).message.replace('Kein Anbieter konnte antworten:\n• ', '') }))
     }
     setZaehler(await ladeZaehler())
   }
@@ -92,9 +92,9 @@ export default function KiEinstellungen() {
               <button className="ki-name" onClick={() => setOffen(istOffen ? null : e.id)} aria-expanded={istOffen}>
                 <strong>{info.name}</strong>
                 <span className="leise klein">
-                  {hatSchluessel ? '🔑 Schlüssel da' : '⚪ kein Schlüssel'} · heute {zaehler[e.id] ?? 0}
+                  {hatSchluessel ? 'Schlüssel eingetragen' : 'kein Schlüssel'} · heute {zaehler[e.id] ?? 0}
                   {e.tageslimit > 0 ? ` / ${e.tageslimit}` : ''} Anfragen
-                  {e.bildModell.trim() ? ' · 🖼️ Bilder' : ''}
+                  {e.bildModell.trim() ? ' · Bilder' : ''}
                 </span>
               </button>
               <button className="knopf klein-knopf" onClick={() => verschieben(i, -1)} disabled={i === 0} aria-label="nach oben">
@@ -131,7 +131,7 @@ export default function KiEinstellungen() {
                       placeholder="hier einfügen"
                     />
                     <button className="knopf" onClick={() => setSichtbar(!sichtbar)} aria-label="Schlüssel zeigen">
-                      {sichtbar ? '🙈' : '👁️'}
+                      {sichtbar ? 'Verbergen' : 'Zeigen'}
                     </button>
                   </div>
                   <a href={info.schluesselLink} target="_blank" rel="noreferrer" className="klein">
@@ -174,13 +174,13 @@ export default function KiEinstellungen() {
 
                 <div className="knopfgruppe">
                   <button className="knopf haupt" onClick={() => testen(e.id)} disabled={!hatSchluessel}>
-                    🧪 Verbindung testen
+                    Verbindung testen
                   </button>
                   <button
                     className="knopf"
                     onClick={() => feldAendern(e.id, { modell: info.standardModell, bildModell: info.standardBildModell })}
                   >
-                    ↩️ Standard-Modelle
+                    Standard-Modelle
                   </button>
                 </div>
                 {testMeldung[e.id] && <p className="umbruch">{testMeldung[e.id]}</p>}
@@ -195,13 +195,13 @@ export default function KiEinstellungen() {
           className="knopf"
           onClick={async () => {
             await cacheLeeren()
-            setMeldung('🧹 Gespeicherte KI-Antworten gelöscht.')
+            setMeldung('Gespeicherte KI-Antworten gelöscht.')
           }}
         >
-          🧹 Antwort-Speicher leeren
+          Antwort-Speicher leeren
         </button>
       </div>
-      {meldung && <p>{meldung}</p>}
+      {meldung && <p className="meldung">{meldung}</p>}
     </div>
   )
 }

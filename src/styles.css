@@ -1,27 +1,36 @@
-/* Farben für hell und dunkel. Alles andere nutzt diese Variablen. */
+/* =====================================================================
+   Design: schlicht, altmodisch, warme Töne – wie ein gutes Schulheft.
+   Regeln (siehe auch CLAUDE.md, Abschnitt "Design"):
+   - Farben NUR über die Variablen unten, keine neuen Knallfarben
+   - Serifenschrift, kleine Ecken (3px), dünne Linien statt Schatten
+   - keine Emojis, keine Verläufe, keine Animationen
+   ===================================================================== */
 :root {
-  --hintergrund: #f4f5fb;
-  --flaeche: #ffffff;
-  --text: #0f172a;
-  --leise: #5b6478;
-  --rand: #e2e5ef;
-  --akzent: #4f46e5;
-  --akzent-text: #ffffff;
-  --akzent-zart: #eceafd;
-  --radius: 14px;
-  --nav-breite: 220px;
+  --hintergrund: #f3ecdf; /* Papier */
+  --flaeche: #fbf7ef; /* helles Papier für Karten */
+  --text: #2e241b; /* Tinte, dunkelbraun */
+  --leise: #6f604f; /* Bleistift */
+  --rand: #d8cbb3; /* feine Linie */
+  --akzent: #8e3b1f; /* Rostbraun */
+  --akzent-text: #fbf7ef;
+  --akzent-zart: #efe0cc;
+  --gefahr: #9b2c1f;
+  --radius: 3px;
+  --nav-breite: 210px;
+  --schrift: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'Noto Serif', Georgia, serif;
   color-scheme: light;
 }
 
 :root[data-thema='dunkel'] {
-  --hintergrund: #0b1020;
-  --flaeche: #151b2e;
-  --text: #e8ebf5;
-  --leise: #9aa3b8;
-  --rand: #262e46;
-  --akzent: #818cf8;
-  --akzent-text: #0b1020;
-  --akzent-zart: #1f2547;
+  --hintergrund: #1c1712;
+  --flaeche: #262019;
+  --text: #ece2d0;
+  --leise: #b0a18b;
+  --rand: #3e342a;
+  --akzent: #d4935f;
+  --akzent-text: #1c1712;
+  --akzent-zart: #3a2b1f;
+  --gefahr: #e08a72;
   color-scheme: dark;
 }
 
@@ -37,9 +46,9 @@ body,
 }
 
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 17px;
-  line-height: 1.5;
+  font-family: var(--schrift);
+  font-size: 18px;
+  line-height: 1.55;
   background: var(--hintergrund);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
@@ -47,19 +56,48 @@ body {
 }
 
 h1 {
-  font-size: 1.7rem;
-  margin: 0 0 0.3rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--text);
 }
 h2 {
   font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 0.6rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
   margin: 0 0 0.5rem;
 }
 
 .leise {
   color: var(--leise);
 }
+.klein {
+  font-size: 0.85rem;
+}
+.umbruch {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--akzent);
+}
+.meldung {
+  border-left: 3px solid var(--akzent);
+  padding: 4px 10px;
+  background: var(--akzent-zart);
+}
+.gedimmt {
+  opacity: 0.55;
+}
 
-/* Grundaufbau: Menü + Inhalt. Querformat/breit = Menü links */
+/* ---------- Grundaufbau: Menü + Inhalt (breit = Menü links) ---------- */
 .rahmen {
   display: flex;
   height: 100%;
@@ -70,36 +108,33 @@ h2 {
   flex-shrink: 0;
   background: var(--flaeche);
   border-right: 1px solid var(--rand);
-  padding: calc(env(safe-area-inset-top) + 16px) 12px 16px calc(env(safe-area-inset-left) + 12px);
+  padding: calc(env(safe-area-inset-top) + 20px) 0 16px env(safe-area-inset-left);
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .logo {
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 6px 12px 16px;
-  color: var(--akzent);
+  font-weight: 600;
+  font-size: 1.15rem;
+  padding: 0 18px 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--rand);
 }
 
 .nav-punkt {
   display: flex;
   align-items: center;
-  gap: 12px;
   min-height: 48px; /* große Tippfläche für Finger */
-  padding: 0 12px;
-  border-radius: 12px;
+  padding: 0 18px;
+  border-left: 4px solid transparent;
   color: var(--text);
   text-decoration: none;
-  font-weight: 500;
 }
 .nav-punkt.active {
+  border-left-color: var(--akzent);
   background: var(--akzent-zart);
   color: var(--akzent);
-}
-.nav-symbol {
-  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 .inhalt {
@@ -117,14 +152,25 @@ h2 {
   gap: 16px;
 }
 
+/* ---------- Karten, Kacheln ---------- */
+.seite > p {
+  margin: 0;
+}
+
 .karte {
   background: var(--flaeche);
   border: 1px solid var(--rand);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 16px 18px;
 }
 .karte p {
   margin: 0.4rem 0 0;
+}
+.abschnitt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .kacheln {
@@ -136,15 +182,16 @@ h2 {
   background: var(--flaeche);
   border: 1px solid var(--rand);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px;
   text-align: center;
 }
 .kachel-zahl {
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--akzent);
 }
 
+/* ---------- Knöpfe ---------- */
 .knopfgruppe {
   display: flex;
   flex-wrap: wrap;
@@ -154,29 +201,129 @@ h2 {
 .knopf {
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 12px;
-  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  border: 1px solid var(--leise);
   background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-weight: 500;
   cursor: pointer;
 }
 .knopf.aktiv {
   border-color: var(--akzent);
   background: var(--akzent-zart);
   color: var(--akzent);
+  font-weight: 600;
 }
 .knopf.haupt {
   background: var(--akzent);
   border-color: var(--akzent);
   color: var(--akzent-text);
+  font-weight: 600;
+}
+.knopf.gefahr {
+  color: var(--gefahr);
+  border-color: var(--gefahr);
 }
 .knopf:active {
-  transform: scale(0.98);
+  filter: brightness(0.93);
+}
+.knopf:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.klein-knopf {
+  padding: 0 12px;
+  min-width: 48px;
 }
 
-/* Schmal (Hochformat, Split View, Handy): Menü als Leiste unten */
+/* ---------- Eingabefelder ---------- */
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zeile {
+  display: flex;
+  gap: 8px;
+}
+.zeile input {
+  flex: 1;
+  min-width: 0;
+}
+.schalter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.schalter input,
+.haken {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--akzent);
+}
+input:not([type='checkbox']),
+textarea {
+  font: inherit;
+  font-size: 16px; /* ab 16px zoomt Safari beim Antippen nicht hinein */
+  color: var(--text);
+  background: var(--hintergrund);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  min-height: 48px;
+  width: 100%;
+}
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--akzent);
+  outline-offset: -1px;
+}
+textarea {
+  resize: vertical;
+}
+
+/* Einfache Tabelle (z. B. WebUntis-Übernahme) */
+.tabelle {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabelle th,
+.tabelle td {
+  border-bottom: 1px solid var(--rand);
+  padding: 6px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.tabelle th {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.anleitung {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+/* ---------- Aufklappbare Karten ---------- */
+details.karte > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+details.karte > summary::-webkit-details-marker {
+  display: none;
+}
+details.karte > summary h2 {
+  margin: 0;
+}
+details.karte > summary h2::before {
+  content: '▸ ';
+}
+details.karte[open] > summary h2::before {
+  content: '▾ ';
+}
+
+/* ---------- Schmal (Hochformat, Split View, Handy): Menü unten ---------- */
 @media (max-width: 760px) {
   .rahmen {
     flex-direction: column-reverse;
@@ -187,20 +334,22 @@ h2 {
     justify-content: space-around;
     border-right: none;
     border-top: 1px solid var(--rand);
-    padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px)
-      calc(env(safe-area-inset-left) + 6px);
-    gap: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   .logo {
     display: none;
   }
   .nav-punkt {
-    flex-direction: column;
-    gap: 0;
-    padding: 4px 6px;
-    font-size: 0.75rem;
-    min-width: 56px;
+    flex: 1;
     justify-content: center;
+    padding: 0 4px;
+    font-size: 0.8rem;
+    min-height: 52px;
+    border-left: none;
+    border-top: 3px solid transparent;
+  }
+  .nav-punkt.active {
+    border-top-color: var(--akzent);
   }
   .inhalt {
     padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 24px
@@ -208,14 +357,7 @@ h2 {
   }
 }
 
-/* ---------- Schritt 2: KI-Einstellungen und Antworten ---------- */
-.klein {
-  font-size: 0.85rem;
-}
-.umbruch {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+/* ---------- KI-Einstellungen und Antworten ---------- */
 .ki-liste {
   display: flex;
   flex-direction: column;
@@ -223,8 +365,7 @@ h2 {
 }
 .ki-anbieter {
   border: 1px solid var(--rand);
-  border-radius: 12px;
-  overflow: hidden;
+  border-radius: var(--radius);
 }
 .ki-anbieter.aus {
   opacity: 0.6;
@@ -238,12 +379,11 @@ h2 {
 .ki-nummer {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: var(--akzent-zart);
-  color: var(--akzent);
+  border: 1px solid var(--leise);
+  border-radius: var(--radius);
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 .ki-name {
@@ -261,62 +401,12 @@ h2 {
   cursor: pointer;
   padding: 0 4px;
 }
-.klein-knopf {
-  padding: 0 12px;
-  min-width: 48px;
-}
-.knopf:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 .ki-details {
   border-top: 1px solid var(--rand);
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.feld {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-weight: 500;
-}
-.zeile {
-  display: flex;
-  gap: 8px;
-}
-.zeile input {
-  flex: 1;
-  min-width: 0;
-}
-.schalter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
-.schalter input {
-  width: 22px;
-  height: 22px;
-}
-input:not([type='checkbox']),
-textarea {
-  font: inherit;
-  font-size: 16px; /* ab 16px zoomt Safari beim Antippen nicht hinein */
-  color: var(--text);
-  background: var(--hintergrund);
-  border: 1px solid var(--rand);
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-height: 48px;
-  width: 100%;
-}
-textarea {
-  resize: vertical;
-}
-a {
-  color: var(--akzent);
 }
 .ki-test {
   display: flex;
@@ -326,7 +416,6 @@ a {
 .vorschau {
   max-width: 220px;
   max-height: 160px;
-  border-radius: 10px;
   border: 1px solid var(--rand);
   object-fit: contain;
 }
@@ -347,8 +436,8 @@ a {
 }
 .markdown pre {
   background: var(--hintergrund);
+  border: 1px solid var(--rand);
   padding: 10px;
-  border-radius: 10px;
 }
 .markdown table {
   border-collapse: collapse;
@@ -361,22 +450,12 @@ a {
   padding: 4px 8px;
 }
 
-/* ---------- Schritt 3: Fächer und Stundenplan ---------- */
-h3 {
-  font-size: 1.05rem;
-  margin: 0 0 0.5rem;
-}
-.knopf.gefahr {
-  color: #dc2626;
-  border-color: #dc2626;
-}
+/* ---------- Fächer ---------- */
 .fach-liste {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  border-top: 1px solid var(--rand);
 }
 .fach-zeile {
   width: 100%;
@@ -384,36 +463,32 @@ h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 12px;
-  border: 1px solid var(--rand);
-  border-radius: 12px;
-  background: var(--hintergrund);
+  padding: 0 6px;
+  border: none;
+  border-bottom: 1px solid var(--rand);
+  background: none;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .farbpunkt {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
+  vertical-align: baseline;
 }
 .fach-name {
   flex: 1;
-  font-weight: 500;
 }
 .kurs-marke {
   font-size: 0.8rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--akzent-zart);
-  color: var(--akzent);
-}
-.kurs-marke.lk {
-  background: var(--akzent);
-  color: var(--akzent-text);
+  font-weight: 600;
+  padding: 0 6px;
+  border: 1px solid var(--leise);
+  border-radius: var(--radius);
+  color: var(--leise);
 }
 .fach-formular {
   margin-top: 12px;
@@ -426,21 +501,21 @@ h3 {
 .farbwahl {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .farbfeld {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  border: 3px solid transparent;
+  border-radius: var(--radius);
+  border: 3px solid var(--flaeche);
+  outline: 1px solid var(--rand);
   cursor: pointer;
 }
 .farbfeld.gewaehlt {
-  border-color: var(--text);
-  box-shadow: 0 0 0 2px var(--flaeche) inset;
+  outline: 2px solid var(--text);
 }
 
-/* Stundenplan-Tabelle: auf schmalen Bildschirmen seitlich wischbar */
+/* ---------- Stundenplan-Tabelle (schmal: seitlich wischbar) ---------- */
 .plan-rahmen {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -449,45 +524,54 @@ h3 {
 .plan {
   width: 100%;
   min-width: 520px;
-  border-collapse: separate;
-  border-spacing: 4px;
+  border-collapse: collapse;
   table-layout: fixed;
 }
-.plan th {
-  font-size: 0.9rem;
+.plan th,
+.plan td {
+  border: 1px solid var(--rand);
+  padding: 0;
+}
+.plan thead th {
   font-weight: 600;
+  padding: 4px;
+  background: var(--hintergrund);
 }
 .plan th.heute {
   color: var(--akzent);
+  text-decoration: underline;
 }
 .plan-zeit-kopf,
 .plan-zeit {
-  width: 56px;
+  width: 58px;
 }
 .plan-zeit {
   text-align: center;
   line-height: 1.2;
+  font-weight: 600;
+  background: var(--hintergrund);
 }
 .plan-feld {
   width: 100%;
   min-height: 52px;
-  border-radius: 10px;
-  border: 1px solid var(--rand);
-  background: var(--hintergrund);
+  border: none;
+  border-left: 5px solid transparent;
+  background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
-  padding: 4px;
+  font-size: 0.88rem;
+  padding: 4px 6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   overflow: hidden;
+  text-align: left;
 }
 .plan-feld.laeuft {
-  outline: 3px solid var(--text);
-  outline-offset: 1px;
+  background: var(--akzent-zart);
+  box-shadow: inset 0 0 0 2px var(--akzent);
 }
 .plan-fach {
   font-weight: 600;
@@ -498,14 +582,14 @@ h3 {
 }
 .plan-raum {
   font-size: 0.75rem;
-  opacity: 0.85;
+  color: var(--leise);
 }
 
-/* Auswahl-Fenster von unten */
+/* ---------- Auswahl-Fenster von unten ---------- */
 .blatt-hintergrund {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(30, 22, 14, 0.5);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -517,7 +601,9 @@ h3 {
   max-width: 600px;
   max-height: 85vh;
   overflow-y: auto;
-  border-radius: 18px 18px 0 0;
+  border: 1px solid var(--rand);
+  border-bottom: none;
+  border-top: 3px solid var(--akzent);
   padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px);
   display: flex;
   flex-direction: column;
@@ -525,40 +611,27 @@ h3 {
 }
 .fach-wahl {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
 }
 .fach-knopf {
-  min-height: 52px;
-  border-radius: 12px;
-  border: 3px solid transparent;
+  min-height: 50px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rand);
+  border-left: 6px solid var(--rand);
+  background: var(--hintergrund);
+  color: var(--text);
   font: inherit;
-  font-weight: 600;
+  text-align: left;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 4px 10px;
 }
 .fach-knopf.gewaehlt {
-  border-color: var(--text);
+  background: var(--akzent-zart);
+  font-weight: 600;
 }
 
-/* Uhrzeiten-Raster */
-details.karte > summary {
-  cursor: pointer;
-  list-style: none;
-  min-height: 44px;
-}
-details.karte > summary::-webkit-details-marker {
-  display: none;
-}
-details.karte > summary h2 {
-  margin: 0;
-}
-details.karte > summary h2::before {
-  content: '▸ ';
-}
-details.karte[open] > summary h2::before {
-  content: '▾ ';
-}
+/* ---------- Uhrzeiten-Raster ---------- */
 .raster-liste {
   display: flex;
   flex-direction: column;
@@ -580,13 +653,16 @@ details.karte[open] > summary h2::before {
   font-weight: 600;
 }
 
-/* "Jetzt"-Karte */
+/* ---------- "Jetzt"-Karte ---------- */
+.jetzt-karte {
+  border-left: 4px solid var(--akzent);
+}
 .jetzt-karte p {
   margin: 0.4rem 0 0;
 }
 .fach-chip {
-  display: inline-block;
-  padding: 2px 12px;
-  border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
+}
+.fach-chip .farbpunkt {
+  margin-right: 6px;
 }

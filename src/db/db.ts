@@ -8,6 +8,14 @@ export interface Fach {
   name: string
   farbe: string // z. B. "#4f46e5"
   kurs: 'GK' | 'LK'
+  // Für dieses Fach die App nutzen? Fehlt das Feld (ältere Daten), gilt: ja.
+  // Nicht genutzte Fächer stehen nur im Stundenplan, werden aber sonst nirgends angeboten.
+  nutzen?: boolean
+}
+
+// Hilfsfunktion: wird das Fach in der App genutzt?
+export function wirdGenutzt(fach: Fach): boolean {
+  return fach.nutzen !== false
 }
 
 export interface Notiz {

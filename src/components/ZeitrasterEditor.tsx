@@ -33,10 +33,10 @@ export default function ZeitrasterEditor() {
     for (let i = 0; i < raster!.length; i++) {
       const z = raster![i]
       if (!z.beginn || !z.ende || inMinuten(z.beginn) >= inMinuten(z.ende)) {
-        return setMeldung(`❌ ${i + 1}. Stunde: Beginn muss vor dem Ende liegen.`)
+        return setMeldung(`Fehler: ${i + 1}. Stunde: Beginn muss vor dem Ende liegen.`)
       }
       if (i > 0 && inMinuten(z.beginn) < inMinuten(raster![i - 1].ende)) {
-        return setMeldung(`❌ ${i + 1}. Stunde beginnt, bevor die ${i}. Stunde vorbei ist.`)
+        return setMeldung(`Fehler: ${i + 1}. Stunde beginnt, bevor die ${i}. Stunde vorbei ist.`)
       }
     }
 
@@ -48,7 +48,7 @@ export default function ZeitrasterEditor() {
     }
 
     await speichereRaster(raster!)
-    setMeldung('✅ Gespeichert.')
+    setMeldung('Gespeichert.')
   }
 
   return (
@@ -71,19 +71,19 @@ export default function ZeitrasterEditor() {
 
       <div className="knopfgruppe">
         <button className="knopf" onClick={stundeDazu} disabled={raster.length >= 14}>
-          ➕ Stunde
+          Stunde dazu
         </button>
         <button className="knopf" onClick={() => setRaster(raster.slice(0, -1))} disabled={raster.length <= 1}>
-          ➖ Letzte Stunde
+          Letzte Stunde weg
         </button>
         <button className="knopf" onClick={() => setRaster(STANDARD_RASTER)}>
-          ↩️ Standard
+          Standard
         </button>
         <button className="knopf haupt" onClick={speichern}>
-          💾 Speichern
+          Speichern
         </button>
       </div>
-      {meldung && <p>{meldung}</p>}
+      {meldung && <p className="meldung">{meldung}</p>}
     </details>
   )
 }

@@ -50,21 +50,21 @@ export default function KiTest() {
       <textarea value={frage} onChange={(e) => setFrage(e.target.value)} rows={3} placeholder="Deine Frage …" />
       <div className="knopfgruppe">
         <button className="knopf haupt" onClick={fragen} disabled={laedt}>
-          {laedt ? '⏳ Denke nach …' : '✨ Fragen'}
+          {laedt ? 'Denke nach …' : 'Fragen'}
         </button>
         <button className="knopf" onClick={() => bildFeld.current?.click()}>
-          🖼️ {bild ? 'Anderes Bild' : 'Bild dazu'}
+          {bild ? 'Anderes Bild' : 'Bild dazu'}
         </button>
         {bild && (
           <button className="knopf" onClick={() => setBild(null)}>
-            ✖️ Bild weg
+            Bild entfernen
           </button>
         )}
         <input ref={bildFeld} type="file" accept="image/*" hidden onChange={bildWaehlen} />
       </div>
       {bild && <img className="vorschau" src={`data:${bild.mime};base64,${bild.base64}`} alt="Ausgewähltes Bild" />}
 
-      {fehler && <p className="umbruch">❌ {fehler}</p>}
+      {fehler && <p className="umbruch meldung">Fehler: {fehler}</p>}
       {ergebnis && (
         <div className="antwort">
           <p className="leise klein">

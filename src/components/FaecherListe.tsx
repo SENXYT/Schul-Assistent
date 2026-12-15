@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Fach } from '../db/db'
+import { db, wirdGenutzt, type Fach } from '../db/db'
 import { FACH_FARBEN } from '../lib/farben'
 
 // Liste aller Fächer: anlegen, ändern, löschen
 
-const LEER: Fach = { name: '', farbe: FACH_FARBEN[0], kurs: 'GK' }
+const LEER: Fach = { name: '', farbe: FACH_FARBEN[0], kurs: 'GK', nutzen: true }
 
 export default function FaecherListe() {
   const faecher = useLiveQuery(() => db.faecher.orderBy('name').toArray())
@@ -61,11 +61,14 @@ export default function FaecherListe() {
       <ul className="fach-liste">
         {faecher?.map((f) => (
           <li key={f.id}>
-            <button className="fach-zeile" onClick={() => setEntwurf({ ...f })}>
+            <button className={wirdGenutzt(f) ? 'fach-zeile' : 'fach-zeile gedimmt'} onClick={() => setEntwurf({ ...f })}>
               <span className="farbpunkt" style={{ background: f.farbe }} aria-hidden="true" />
-              <span className="fach-name">{f.name}</span>
-              <span className={f.kurs === 'LK' ? 'kurs-marke lk' : 'kurs-marke'}>{f.kurs}</span>
-              <span className="leise" aria-hidden="true">✏️</span>
+              <span className="fach-name">
+                {f.name}
+                {!wirdGenutzt(f) && <span className="leise klein"> · nicht in der App</span>}
+              </span>
+              <span className="kurs-marke">{f.kurs}</span>
+              <span className="leise klein">ändern</span>
             </button>
           </li>
         ))}
@@ -74,7 +77,7 @@ export default function FaecherListe() {
       {!entwurf && (
         <div className="knopfgruppe">
           <button className="knopf haupt" onClick={neu}>
-            ➕ Fach hinzufügen
+            Fach hinzufügen
           </button>
         </div>
       )}
@@ -110,6 +113,19 @@ export default function FaecherListe() {
             </div>
           </div>
 
+          <label className="schalter">
+            <input
+              type="checkbox"
+              className="haken"
+              checked={wirdGenutzt(entwurf)}
+              onChange={(e) => setEntwurf({ ...entwurf, nutzen: e.target.checked })}
+            />
+            Für dieses Fach die App nutzen
+          </label>
+          <p className="leise klein">
+            Ohne Haken bleibt das Fach im Stundenplan, wird aber bei Mitschriften, Lernkarten usw. nicht angeboten.
+          </p>
+
           <div className="feld">
             Farbe
             <div className="farbwahl" role="radiogroup" aria-label="Farbe">
@@ -129,14 +145,14 @@ export default function FaecherListe() {
 
           <div className="knopfgruppe">
             <button className="knopf haupt" onClick={speichern}>
-              💾 Speichern
+              Speichern
             </button>
             <button className="knopf" onClick={() => setEntwurf(null)}>
               Abbrechen
             </button>
             {entwurf.id && (
               <button className="knopf gefahr" onClick={() => loeschen(entwurf)}>
-                🗑️ Löschen
+                Löschen
               </button>
             )}
           </div>

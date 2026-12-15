@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db/db'
+import { db, wirdGenutzt } from '../db/db'
 import { ladeRaster, TAGE, TAGE_KURZ, useJetzt } from '../lib/stundenplan'
-import { textFarbe } from '../lib/farben'
 
 // Der Wochen-Stundenplan als Tabelle. Antippen eines Feldes öffnet die Fach-Auswahl.
 
@@ -92,8 +91,8 @@ export default function StundenplanTabelle() {
                     return (
                       <td key={tag}>
                         <button
-                          className={laeuft ? 'plan-feld laeuft' : 'plan-feld'}
-                          style={fach ? { background: fach.farbe, color: textFarbe(fach.farbe) } : undefined}
+                          className={['plan-feld', laeuft && 'laeuft', fach && !wirdGenutzt(fach) && 'gedimmt'].filter(Boolean).join(' ')}
+                          style={fach ? { borderLeftColor: fach.farbe } : undefined}
                           disabled={faecher.length === 0}
                           aria-label={`${tagName}, ${stunde}. Stunde: ${fach ? fach.name : 'frei'}`}
                           onClick={() => oeffnen(tag, stunde)}
@@ -104,7 +103,7 @@ export default function StundenplanTabelle() {
                               {eintrag?.raum && <span className="plan-raum">{eintrag.raum}</span>}
                             </>
                           ) : (
-                            <span className="leise">·</span>
+                            <span className="leise">–</span>
                           )}
                         </button>
                       </td>
@@ -146,7 +145,7 @@ export default function StundenplanTabelle() {
                 <button
                   key={f.id}
                   className={aktuellerEintrag?.fachId === f.id ? 'fach-knopf gewaehlt' : 'fach-knopf'}
-                  style={{ background: f.farbe, color: textFarbe(f.farbe) }}
+                  style={{ borderLeftColor: f.farbe }}
                   onClick={() => setzen(f.id)}
                 >
                   {f.name} <span className="klein">({f.kurs})</span>
@@ -157,7 +156,7 @@ export default function StundenplanTabelle() {
             <div className="knopfgruppe">
               {aktuellerEintrag && (
                 <button className="knopf gefahr" onClick={() => setzen(undefined)}>
-                  🧹 Freistunde (leeren)
+                  Freistunde (leeren)
                 </button>
               )}
               <button className="knopf" onClick={() => setAuswahl(null)}>

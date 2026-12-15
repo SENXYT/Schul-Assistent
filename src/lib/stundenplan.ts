@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Fach, type Stunde } from '../db/db'
+import { db, wirdGenutzt, type Fach, type Stunde } from '../db/db'
 
 // Helfer rund um den Stundenplan:
 // - das Zeitraster (wann beginnt/endet welche Stunde)
@@ -90,11 +90,13 @@ export function berechneJetzt(jetzt: Date, raster: Zeit[], stunden: Stunde[], fa
 
 // Das Fach, das "jetzt" am besten passt – z. B. für eine neue Mitschrift (Schritt 4):
 // laufende Stunde, sonst eine gerade beendete (bis 15 Min.), sonst eine bald beginnende (bis 15 Min.).
+// Fächer, für die die App nicht genutzt wird, werden nie vorgeschlagen.
 export function passendesFach(info: JetztInfo, jetzt: Date): Fach | undefined {
-  if (info.aktuell) return info.aktuell.fach
+  const genutzt = (e?: PlanEintrag) => (e && wirdGenutzt(e.fach) ? e.fach : undefined)
+  if (info.aktuell) return genutzt(info.aktuell)
   const minuten = jetzt.getHours() * 60 + jetzt.getMinutes()
-  if (info.vorherige && minuten - inMinuten(info.vorherige.zeit.ende) <= 15) return info.vorherige.fach
-  if (info.naechste && inMinuten(info.naechste.zeit.beginn) - minuten <= 15) return info.naechste.fach
+  if (info.vorherige && minuten - inMinuten(info.vorherige.zeit.ende) <= 15) return genutzt(info.vorherige)
+  if (info.naechste && inMinuten(info.naechste.zeit.beginn) - minuten <= 15) return genutzt(info.naechste)
   return undefined
 }
 

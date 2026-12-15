@@ -20,15 +20,15 @@ export default function Einstellungen() {
     if (!datei) return
     if (!confirm('Achtung: Deine jetzigen Daten werden durch die Sicherung ersetzt. Fortfahren?')) return
     try {
-      setMeldung('✅ ' + (await importieren(datei)))
+      setMeldung((await importieren(datei)))
     } catch (fehler) {
-      setMeldung('❌ ' + (fehler as Error).message)
+      setMeldung('Fehler: ' + (fehler as Error).message)
     }
   }
 
   return (
     <div className="seite">
-      <h1>⚙️ Einstellungen</h1>
+      <h1>Einstellungen</h1>
 
       <section className="karte">
         <h2>Aussehen</h2>
@@ -41,7 +41,7 @@ export default function Einstellungen() {
               className={thema === t ? 'knopf aktiv' : 'knopf'}
               onClick={() => themaWaehlen(t)}
             >
-              {t === 'system' ? '📱 Wie Gerät' : t === 'hell' ? '☀️ Hell' : '🌙 Dunkel'}
+              {t === 'system' ? 'Wie Gerät' : t === 'hell' ? 'Hell' : 'Dunkel'}
             </button>
           ))}
         </div>
@@ -55,14 +55,14 @@ export default function Einstellungen() {
         </p>
         <div className="knopfgruppe">
           <button className="knopf haupt" onClick={() => exportieren()}>
-            ⬇️ Sicherung herunterladen
+            Sicherung herunterladen
           </button>
           <button className="knopf" onClick={() => dateiFeld.current?.click()}>
-            ⬆️ Sicherung einspielen
+            Sicherung einspielen
           </button>
           <input ref={dateiFeld} type="file" accept="application/json,.json" hidden onChange={sicherungLaden} />
         </div>
-        {meldung && <p>{meldung}</p>}
+        {meldung && <p className="meldung">{meldung}</p>}
       </section>
 
       <section className="karte">

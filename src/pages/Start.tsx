@@ -16,7 +16,7 @@ export default function Start() {
 
   return (
     <div className="seite">
-      <h1>{gruss}! 👋</h1>
+      <h1>{gruss}!</h1>
       <p className="leise">Dein Schul-Assistent ist bereit. Läuft gerade auf: {plattformName()}</p>
 
       <JetztKarte />

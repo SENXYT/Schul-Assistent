@@ -18,6 +18,16 @@ Der Nutzer ist Programmier-Anfänger und hat nur ein Android-Tablet: alles einfa
 - Aufnahmen nur manuell gestartet, sichtbare Anzeige, Audio nie speichern.
 - Plattform-Erkennung (src/lib/platform.ts): nicht verfügbare Funktionen ausblenden und erklären.
 
+## Design (immer einhalten!)
+Schlicht, altmodisch, warme Töne – wie ein gutes Schulheft. Soll NICHT nach "KI-App" aussehen.
+- Farben nur über die CSS-Variablen in src/styles.css (Papier #f3ecdf, Tinte #2e241b, Akzent Rostbraun #8e3b1f;
+  Dunkelmodus in warmem Dunkelbraun). Fächerfarben nur aus FACH_FARBEN (src/lib/farben.ts, gedeckte Töne).
+- Serifenschrift (var(--schrift)), Ecken 3px, dünne Linien statt Schatten, h2 in Kapitälchen.
+- KEINE Emojis (auch nicht in Knöpfen/Meldungen), keine Verläufe, kein Glitzer/Funkeln, keine Animationen,
+  keine bunten Flächen: Fächerfarbe nur als kleines Quadrat oder linker Randstreifen.
+- Knöpfe mit Text statt Symbolen; Meldungen als Text ("Fehler: …") in .meldung.
+- Touch: Tippflächen mindestens 44–48px hoch, Eingabefelder 16px Schrift (sonst zoomt Safari).
+
 ## Ordner
 - src/pages: eine Datei pro Seite
 - src/components: wiederverwendbare Teile (z. B. Layout)
@@ -57,5 +67,10 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
 - Schritt 3 fertig: Fächer anlegen/ändern/löschen (Name, GK/LK, Farbe), Stundenplan Mo–Fr (Tabelle `stunden`, DB-Version 3,
   Doppelstunde, Raum), änderbares Zeitraster (Einstellung `stundenRaster`), "Jetzt"-Karte auf Start + Fächer.
   src/lib/stundenplan.ts: `useJetzt()` und `passendesFach()` für Schritt 4 nutzen. Stundenplan ist in der Sicherung.
+- Nachtrag Schritt 3: Neues Design (s. o., alle Emojis entfernt, neues App-Symbol). WebUntis-Übernahme per
+  Kalenderdatei (.ics, src/lib/webuntis.ts) inkl. Auswahl, für welche Fächer die App genutzt wird (Fach.nutzen,
+  `wirdGenutzt()`): nicht genutzte Fächer in späteren Schritten NICHT anbieten (Mitschrift, Karten, Klausuren).
+  Direkte WebUntis-Anmeldung geht im Browser nicht (CORS) → evtl. in der Android-App (Schritt 9).
+  Import nur mit Beispieldatei getestet, nicht mit echter WebUntis-Datei.
 - Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.
