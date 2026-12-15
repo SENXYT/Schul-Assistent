@@ -856,3 +856,109 @@ mark {
   font-weight: 600;
   padding: 0 1px;
 }
+
+/* KI-Einstellungen (seit Schritt 7: nur Schlüssel einfügen) */
+.ki-knoepfe {
+  margin: 0;
+  padding: 0 8px 8px;
+}
+.ki-test-meldung {
+  margin: 0;
+  padding: 0 12px 10px;
+}
+.ki-holen {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ki-holen a {
+  font-weight: 600;
+  color: var(--akzent);
+}
+
+/* Lernkarten (Schritt 7) */
+.lernkarte {
+  border: 1px solid var(--rand);
+  border-left: 4px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--hintergrund);
+  padding: 16px 18px;
+  min-height: 140px;
+}
+.lernkarte-seite {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--leise);
+  margin-bottom: 6px;
+}
+.lernkarte hr {
+  border: none;
+  border-top: 1px dashed var(--rand);
+  margin: 14px 0;
+}
+.bewertung {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.bewertung .knopf {
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+.bewertung .knopf span {
+  font-size: 0.8rem;
+  color: var(--leise);
+}
+@media (max-width: 480px) {
+  .bewertung {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.karten-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.karten-zeile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--rand);
+  border-left: 4px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vorschlag {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--rand);
+  padding: 8px 0;
+}
+.vorschlag .haken {
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.bewertung .knopf.haupt span {
+  color: inherit;
+  opacity: 0.85;
+}

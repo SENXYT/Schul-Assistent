@@ -33,6 +33,13 @@ export interface Karte {
   vorderseite: string
   rueckseite: string
   faelligAm: number // wann die Karte wieder abgefragt wird
+  // Seit Schritt 7 (Lernen nach SM-2). Fehlen die Felder, ist die Karte noch neu.
+  wiederholungen?: number // wie oft hintereinander richtig gewusst
+  intervall?: number // Abstand bis zur nächsten Abfrage in Tagen
+  leichtigkeit?: number // "Leichtigkeits-Faktor", startet bei 2,5
+  zuletztAm?: number // wann zuletzt gelernt
+  erstelltAm?: number
+  notizId?: number // aus welcher Mitschrift die Karte stammt (falls von der KI erstellt)
 }
 
 export interface Termin {

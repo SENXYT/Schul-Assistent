@@ -6,32 +6,39 @@ import {
   ladeAnbieterEinstellungen,
   ladeSchluessel,
   ladeZaehler,
+  richteSchluesselEin,
   speichereAnbieterEinstellungen,
   speichereSchluessel,
+  waehleModelleNeu,
   type AnbieterEinstellung,
 } from '../lib/ki/router'
 
-// Einstellungen für die KI-Anbieter: Schlüssel, Reihenfolge, Modelle, Test.
+// Einstellungen für die KI: Schlüssel einfügen – die App erkennt den Anbieter,
+// prüft den Schlüssel und sucht die Modelle selbst aus. Alles andere ist "für Fortgeschrittene".
 
 export default function KiEinstellungen() {
   const [liste, setListe] = useState<AnbieterEinstellung[]>([])
-  const [schluessel, setSchluessel] = useState<Partial<Record<AnbieterId, string>>>({})
+  const [hatSchluessel, setHatSchluessel] = useState<Partial<Record<AnbieterId, boolean>>>({})
   const [zaehler, setZaehler] = useState<Partial<Record<AnbieterId, number>>>({})
+  const [eingabe, setEingabe] = useState('')
+  const [richtetEin, setRichtetEin] = useState(false)
+  const [einrichtungMeldung, setEinrichtungMeldung] = useState('')
   const [offen, setOffen] = useState<AnbieterId | null>(null) // welcher Anbieter ist aufgeklappt
-  const [sichtbar, setSichtbar] = useState(false) // Schlüssel im Klartext zeigen?
   const [testMeldung, setTestMeldung] = useState<Partial<Record<AnbieterId, string>>>({})
   const [meldung, setMeldung] = useState('')
 
-  // Beim Öffnen alles aus der Datenbank laden
+  // Alles aus der Datenbank (neu) laden
+  async function neuLaden() {
+    const l = await ladeAnbieterEinstellungen()
+    const s: Partial<Record<AnbieterId, boolean>> = {}
+    for (const a of l) s[a.id] = Boolean(await ladeSchluessel(a.id))
+    setListe(l)
+    setHatSchluessel(s)
+    setZaehler(await ladeZaehler())
+  }
+
   useEffect(() => {
-    ;(async () => {
-      const l = await ladeAnbieterEinstellungen()
-      const s: Partial<Record<AnbieterId, string>> = {}
-      for (const a of l) s[a.id] = await ladeSchluessel(a.id)
-      setListe(l)
-      setSchluessel(s)
-      setZaehler(await ladeZaehler())
-    })()
+    neuLaden()
   }, [])
 
   function aendern(neu: AnbieterEinstellung[]) {
@@ -52,13 +59,35 @@ export default function KiEinstellungen() {
     aendern(neu)
   }
 
-  function schluesselAendern(id: AnbieterId, wert: string) {
-    setSchluessel({ ...schluessel, [id]: wert })
-    speichereSchluessel(id, wert)
+  // Schlüssel einfügen → alles automatisch einrichten
+  async function einrichten(text = eingabe) {
+    if (!text.trim() || richtetEin) return
+    setRichtetEin(true)
+    setEinrichtungMeldung('Prüfe den Schlüssel …')
+    try {
+      const e = await richteSchluesselEin(text)
+      setEingabe('')
+      setEinrichtungMeldung(
+        `Fertig: ${e.name} ist eingerichtet und funktioniert.` +
+          (e.bildModell ? ' Kann auch Bilder (Screenshots) verstehen.' : ' Bekommt keine Bilder (kann keine verstehen).'),
+      )
+      await neuLaden()
+    } catch (f) {
+      setEinrichtungMeldung('Fehler: ' + (f as Error).message)
+    } finally {
+      setRichtetEin(false)
+    }
+  }
+
+  async function entfernen(id: AnbieterId) {
+    const name = ANBIETER.find((a) => a.id === id)!.name
+    if (!confirm(`Schlüssel für ${name} von diesem Gerät löschen?`)) return
+    await speichereSchluessel(id, '')
+    await neuLaden()
   }
 
   async function testen(id: AnbieterId) {
-    setTestMeldung({ ...testMeldung, [id]: '⏳ Teste …' })
+    setTestMeldung({ ...testMeldung, [id]: 'Teste …' })
     try {
       const e = await frageKI(
         { nachrichten: [{ rolle: 'user', text: 'Antworte nur mit dem Wort: OK' }] },
@@ -68,47 +97,112 @@ export default function KiEinstellungen() {
     } catch (fehler) {
       setTestMeldung((t) => ({ ...t, [id]: 'Fehler: ' + (fehler as Error).message.replace('Kein Anbieter konnte antworten:\n• ', '') }))
     }
-    setZaehler(await ladeZaehler())
+    await neuLaden() // Modelle könnten automatisch neu gewählt worden sein
+  }
+
+  async function modelleNeu(id: AnbieterId) {
+    setTestMeldung({ ...testMeldung, [id]: 'Suche passende Modelle …' })
+    try {
+      const w = await waehleModelleNeu(id)
+      setTestMeldung((t) => ({ ...t, [id]: `Gewählt: ${w.modell}${w.bildModell ? ` (Bilder: ${w.bildModell})` : ' (keine Bilder)'}` }))
+    } catch (f) {
+      setTestMeldung((t) => ({ ...t, [id]: 'Fehler: ' + (f as Error).message }))
+    }
+    await neuLaden()
   }
 
   if (liste.length === 0) return <p className="leise">Lade …</p>
 
+  const eingerichtet = liste.filter((e) => hatSchluessel[e.id])
+  const fehlend = ANBIETER.filter((a) => !hatSchluessel[a.id])
+
   return (
     <div className="ki-liste">
-      <p className="leise">
-        Trage für mindestens einen Anbieter einen kostenlosen API-Schlüssel ein. Die Anbieter werden von oben nach unten
-        probiert: Ist einer am Limit oder gestört, antwortet automatisch der nächste. Schlüssel bleiben nur auf diesem
-        Gerät und kommen nie in die Sicherung.
-      </p>
+      <div className="feld">
+        <label htmlFor="ki-schluessel">API-Schlüssel einfügen</label>
+        <div className="zeile">
+          <input
+            id="ki-schluessel"
+            type="password"
+            value={eingabe}
+            onChange={(ev) => setEingabe(ev.target.value)}
+            onPaste={(ev) => {
+              // Beim Einfügen sofort einrichten – kein weiterer Knopf nötig
+              const text = ev.clipboardData.getData('text')
+              if (text.trim()) {
+                ev.preventDefault()
+                setEingabe(text.trim())
+                einrichten(text)
+              }
+            }}
+            onKeyDown={(ev) => ev.key === 'Enter' && einrichten()}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="hier einfügen"
+            disabled={richtetEin}
+          />
+          <button className="knopf haupt" onClick={() => einrichten()} disabled={richtetEin || !eingabe.trim()}>
+            Einrichten
+          </button>
+        </div>
+        <p className="leise klein">
+          Die App erkennt selbst, von welchem Anbieter der Schlüssel ist, prüft ihn und wählt die passenden Modelle. Schlüssel
+          bleiben nur auf diesem Gerät und kommen nie in die Sicherung.
+        </p>
+        {einrichtungMeldung && (
+          <p className={einrichtungMeldung.startsWith('Fehler') ? 'meldung umbruch' : 'umbruch'} role="status">
+            {einrichtungMeldung}
+          </p>
+        )}
+      </div>
 
-      {liste.map((e, i) => {
+      {eingerichtet.length > 0 && (
+        <>
+          <h3>Eingerichtet</h3>
+          <p className="leise klein">
+            Von oben nach unten: Ist einer am Limit oder gestört, antwortet automatisch der nächste.
+          </p>
+        </>
+      )}
+
+      {eingerichtet.map((e) => {
+        const i = liste.indexOf(e)
         const info = ANBIETER.find((a) => a.id === e.id)!
-        const hatSchluessel = Boolean(schluessel[e.id])
         const istOffen = offen === e.id
         return (
           <div key={e.id} className={'ki-anbieter' + (e.aktiv ? '' : ' aus')}>
             <div className="ki-kopf">
-              <span className="ki-nummer">{i + 1}</span>
-              <button className="ki-name" onClick={() => setOffen(istOffen ? null : e.id)} aria-expanded={istOffen}>
+              <span className="ki-nummer">{eingerichtet.indexOf(e) + 1}</span>
+              <div className="ki-name" style={{ cursor: 'default' }}>
                 <strong>{info.name}</strong>
                 <span className="leise klein">
-                  {hatSchluessel ? 'Schlüssel eingetragen' : 'kein Schlüssel'} · heute {zaehler[e.id] ?? 0}
+                  {e.aktiv ? 'eingeschaltet' : 'ausgeschaltet'} · heute {zaehler[e.id] ?? 0}
                   {e.tageslimit > 0 ? ` / ${e.tageslimit}` : ''} Anfragen
-                  {e.bildModell.trim() ? ' · Bilder' : ''}
+                  {e.bildModell.trim() ? ' · versteht Bilder' : ''}
                 </span>
+              </div>
+            </div>
+            <div className="knopfgruppe ki-knoepfe">
+              <button className="knopf klein-knopf" onClick={() => testen(e.id)}>
+                Testen
               </button>
-              <button className="knopf klein-knopf" onClick={() => verschieben(i, -1)} disabled={i === 0} aria-label="nach oben">
-                ▲
+              <button className="knopf klein-knopf" onClick={() => verschieben(i, -1)} disabled={eingerichtet.indexOf(e) === 0}>
+                Hoch
               </button>
               <button
                 className="knopf klein-knopf"
                 onClick={() => verschieben(i, 1)}
-                disabled={i === liste.length - 1}
-                aria-label="nach unten"
+                disabled={eingerichtet.indexOf(e) === eingerichtet.length - 1}
               >
-                ▼
+                Runter
+              </button>
+              <button className="knopf klein-knopf" onClick={() => setOffen(istOffen ? null : e.id)} aria-expanded={istOffen}>
+                {istOffen ? 'Weniger' : 'Mehr'}
               </button>
             </div>
+            {testMeldung[e.id] && <p className="umbruch ki-test-meldung">{testMeldung[e.id]}</p>}
 
             {istOffen && (
               <div className="ki-details">
@@ -117,33 +211,13 @@ export default function KiEinstellungen() {
                   Anbieter benutzen
                 </label>
 
-                <label className="feld">
-                  API-Schlüssel
-                  <div className="zeile">
-                    <input
-                      type={sichtbar ? 'text' : 'password'}
-                      value={schluessel[e.id] ?? ''}
-                      onChange={(ev) => schluesselAendern(e.id, ev.target.value)}
-                      autoComplete="off"
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      placeholder="hier einfügen"
-                    />
-                    <button className="knopf" onClick={() => setSichtbar(!sichtbar)} aria-label="Schlüssel zeigen">
-                      {sichtbar ? 'Verbergen' : 'Zeigen'}
-                    </button>
-                  </div>
-                  <a href={info.schluesselLink} target="_blank" rel="noreferrer" className="klein">
-                    Kostenlosen Schlüssel holen ↗
-                  </a>
-                </label>
+                <p className="leise klein">Für Fortgeschrittene – normalerweise musst du hier nichts ändern.</p>
 
                 <label className="feld">
-                  Modell für Text
+                  Modell für Text {e.automatisch !== false && <span className="leise klein">(automatisch gewählt)</span>}
                   <input
                     value={e.modell}
-                    onChange={(ev) => feldAendern(e.id, { modell: ev.target.value })}
+                    onChange={(ev) => feldAendern(e.id, { modell: ev.target.value, automatisch: false })}
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -151,10 +225,10 @@ export default function KiEinstellungen() {
                 </label>
 
                 <label className="feld">
-                  Modell für Bilder <span className="leise klein">(leer lassen = keine Bilder an diesen Anbieter)</span>
+                  Modell für Bilder <span className="leise klein">(leer = keine Bilder an diesen Anbieter)</span>
                   <input
                     value={e.bildModell}
-                    onChange={(ev) => feldAendern(e.id, { bildModell: ev.target.value })}
+                    onChange={(ev) => feldAendern(e.id, { bildModell: ev.target.value, automatisch: false })}
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -173,22 +247,37 @@ export default function KiEinstellungen() {
                 </label>
 
                 <div className="knopfgruppe">
-                  <button className="knopf haupt" onClick={() => testen(e.id)} disabled={!hatSchluessel}>
-                    Verbindung testen
+                  <button className="knopf" onClick={() => modelleNeu(e.id)}>
+                    Modelle automatisch wählen
                   </button>
-                  <button
-                    className="knopf"
-                    onClick={() => feldAendern(e.id, { modell: info.standardModell, bildModell: info.standardBildModell })}
-                  >
-                    Standard-Modelle
+                  <button className="knopf gefahr" onClick={() => entfernen(e.id)}>
+                    Schlüssel löschen
                   </button>
                 </div>
-                {testMeldung[e.id] && <p className="umbruch">{testMeldung[e.id]}</p>}
               </div>
             )}
           </div>
         )
       })}
+
+      {fehlend.length > 0 && (
+        <>
+          <h3>Kostenlose Schlüssel holen</h3>
+          <p className="leise klein">
+            Je mehr Anbieter eingerichtet sind, desto seltener ist die KI am Limit. Schlüssel kopieren und oben einfügen.
+          </p>
+          <ul className="ki-holen">
+            {fehlend.map((a) => (
+              <li key={a.id}>
+                <a href={a.schluesselLink} target="_blank" rel="noreferrer">
+                  {a.name}
+                </a>
+                <span className="leise klein"> – {a.hinweis}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <div className="knopfgruppe">
         <button

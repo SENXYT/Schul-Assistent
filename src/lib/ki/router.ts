@@ -1,5 +1,14 @@
 import { db } from '../../db/db'
-import { ANBIETER, KiFehler, sendeAn, type Anfrage, type AnbieterId } from './anbieter'
+import {
+  ANBIETER,
+  KiFehler,
+  erkenneAnbieter,
+  ladeModellListe,
+  sendeAn,
+  waehleModelle,
+  type Anfrage,
+  type AnbieterId,
+} from './anbieter'
 
 // Der "Provider-Router": probiert die Anbieter der Reihe nach durch.
 // Klappt einer nicht (Limit erreicht, Fehler, kein Netz), kommt der nächste dran.
@@ -12,6 +21,9 @@ export interface AnbieterEinstellung {
   modell: string
   bildModell: string // leer = dieser Anbieter bekommt keine Bilder
   tageslimit: number // 0 = kein eigenes Limit
+  // Modelle wählt die App selbst (und wählt neu, wenn eins verschwindet).
+  // Fehlt das Feld (ältere Daten), gilt: ja. Wer selbst ein Modell einträgt, schaltet es aus.
+  automatisch?: boolean
 }
 
 const EINSTELLUNG_ANBIETER = 'kiAnbieter'
@@ -26,6 +38,7 @@ function standardEinstellungen(): AnbieterEinstellung[] {
     modell: a.standardModell,
     bildModell: a.standardBildModell,
     tageslimit: 0,
+    automatisch: true,
   }))
 }
 
@@ -53,6 +66,57 @@ export async function speichereSchluessel(id: AnbieterId, schluessel: string): P
   const sauber = schluessel.trim()
   if (sauber) await db.einstellungen.put({ schluessel: schluesselName(id), wert: sauber })
   else await db.einstellungen.delete(schluesselName(id))
+}
+
+// ---------- Automatisch einrichten: nur Schlüssel einfügen, den Rest macht die App ----------
+
+// Fragt den Anbieter nach seinen Modellen und trägt passende ein.
+export async function waehleModelleNeu(id: AnbieterId, schluessel?: string): Promise<{ modell: string; bildModell: string }> {
+  const s = schluessel ?? (await ladeSchluessel(id))
+  const modelle = await ladeModellListe(id, s)
+  const wahl = waehleModelle(id, modelle)
+  if (!wahl.modell) throw new Error('Der Anbieter bietet mit diesem Schlüssel gerade kein passendes Modell an.')
+  const liste = await ladeAnbieterEinstellungen()
+  await speichereAnbieterEinstellungen(liste.map((e) => (e.id === id ? { ...e, ...wahl, automatisch: true } : e)))
+  return wahl
+}
+
+export interface EinrichtungsErgebnis {
+  id: AnbieterId
+  name: string
+  modell: string
+  bildModell: string
+}
+
+// Ein eingefügter Schlüssel: Anbieter erkennen, prüfen, Modelle wählen, speichern, einschalten.
+export async function richteSchluesselEin(roh: string): Promise<EinrichtungsErgebnis> {
+  const schluessel = roh.trim().replace(/^["']|["']$/g, '')
+  if (schluessel.length < 20) throw new Error('Das sieht nicht nach einem vollständigen Schlüssel aus.')
+  if (!navigator.onLine) throw new Error('Kein Internet. Zum Einrichten muss das Gerät online sein.')
+
+  // Erkannter Anbieter zuerst, danach zur Sicherheit die anderen
+  const erkannt = erkenneAnbieter(schluessel)
+  const reihenfolge = erkannt ? [erkannt] : ANBIETER.map((a) => a.id)
+  let letzterFehler = ''
+  for (const id of reihenfolge) {
+    try {
+      const modelle = await ladeModellListe(id, schluessel, AbortSignal.timeout(20000))
+      const wahl = waehleModelle(id, modelle)
+      if (!wahl.modell) throw new Error('kein passendes Modell gefunden')
+      await speichereSchluessel(id, schluessel)
+      const liste = await ladeAnbieterEinstellungen()
+      await speichereAnbieterEinstellungen(
+        liste.map((e) => (e.id === id ? { ...e, ...wahl, aktiv: true, automatisch: true } : e)),
+      )
+      pausiertBis.delete(id)
+      return { id, name: ANBIETER.find((a) => a.id === id)!.name, ...wahl }
+    } catch (f) {
+      letzterFehler = (f as Error).name === 'TimeoutError' ? 'keine Antwort' : (f as Error).message
+    }
+  }
+  if (!erkannt) throw new Error('Schlüssel nicht erkannt. Bitte prüfe, ob er vollständig kopiert wurde.')
+  const name = ANBIETER.find((a) => a.id === erkannt)!.name
+  throw new Error(`Das ist ein ${name}-Schlüssel, aber er funktioniert nicht: ${letzterFehler}`)
 }
 
 // ---------- Zähler: Anfragen pro Anbieter und Tag ----------
@@ -133,6 +197,12 @@ function kuerzeAnfrage(anfrage: Anfrage): Anfrage {
 // Nach einem 429-Fehler wird der Anbieter 60 Sekunden übersprungen
 const pausiertBis = new Map<AnbieterId, number>()
 
+// Meldet der Anbieter, dass es das Modell nicht (mehr) gibt?
+function modellFehlt(fehler: unknown): boolean {
+  if (!(fehler instanceof KiFehler)) return false
+  return fehler.status === 404 || (fehler.status === 400 && /model/i.test(fehler.message))
+}
+
 // ---------- Die Hauptfunktion ----------
 
 export interface KiErgebnis {
@@ -199,7 +269,17 @@ export async function frageKI(roheAnfrage: Anfrage, optionen: KiOptionen = {}): 
     const zeitUeberschreitung = setTimeout(() => abbruch.abort(), 60000)
     try {
       await zaehleHoch(e.id)
-      const text = await sendeAn(e.id, schluessel, modell, anfrage, abbruch.signal)
+      let text: string
+      try {
+        text = await sendeAn(e.id, schluessel, modell, anfrage, abbruch.signal)
+      } catch (fehler) {
+        // Modell gibt es nicht mehr? Dann selbst ein neues wählen und noch einmal versuchen.
+        if (!modellFehlt(fehler) || e.automatisch === false) throw fehler
+        const neu = await waehleModelleNeu(e.id, schluessel)
+        const neuesModell = mitBild ? neu.bildModell : neu.modell
+        if (!neuesModell || neuesModell === modell) throw fehler
+        text = await sendeAn(e.id, schluessel, neuesModell, anfrage, abbruch.signal)
+      }
       await cacheSpeichern(cacheSchluessel, text, info.name)
       return { text, anbieter: info.name, ausCache: false, hinweise }
     } catch (fehler) {

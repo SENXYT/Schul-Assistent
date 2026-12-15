@@ -205,6 +205,23 @@ export default function Mitschrift() {
         />
       </section>
 
+      <section className="karte">
+        <h2>Lernkarten</h2>
+        <p className="leise klein">Die KI schlägt aus dieser Mitschrift Lernkarten zum Abfragen vor.</p>
+        <div className="knopfgruppe">
+          <Link
+            to={`/lernen?notiz=${notizId}`}
+            className="knopf"
+            style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+            aria-disabled={notiz.text.trim().length < 40}
+            onClick={(e) => notiz.text.trim().length < 40 && e.preventDefault()}
+          >
+            Lernkarten erstellen
+          </Link>
+        </div>
+        {notiz.text.trim().length < 40 && <p className="leise klein">Erst etwas mehr mitschreiben.</p>}
+      </section>
+
       <div className="knopfgruppe">
         <button className="knopf gefahr" onClick={loeschen}>
           Mitschrift löschen

@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { plattformName } from '../lib/platform'
+import { faelligeKarten } from '../lib/lernkarten'
 import JetztKarte from '../components/JetztKarte'
 import NeueMitschrift from '../components/NeueMitschrift'
 import SchnellFragen from '../components/SchnellFragen'
@@ -12,6 +14,7 @@ export default function Start() {
     faecher: await db.faecher.count(),
     notizen: await db.notizen.count(),
     karten: await db.karten.count(),
+    faellig: faelligeKarten(await db.karten.toArray()).length,
   }))
 
   const tageszeit = new Date().getHours()
@@ -25,6 +28,20 @@ export default function Start() {
       <JetztKarte />
 
       <TermineVorschau />
+
+      {(anzahl?.faellig ?? 0) > 0 && (
+        <section className="karte">
+          <h2>Lernkarten</h2>
+          <p>
+            Heute {anzahl!.faellig === 1 ? 'ist 1 Karte' : `sind ${anzahl!.faellig} Karten`} zum Wiederholen dran.
+          </p>
+          <div className="knopfgruppe">
+            <Link to="/lernen" className="knopf haupt" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+              Jetzt lernen
+            </Link>
+          </div>
+        </section>
+      )}
 
       <div className="kacheln">
         <div className="kachel">

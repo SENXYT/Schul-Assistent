@@ -8,6 +8,7 @@ export interface AnbieterInfo {
   id: AnbieterId
   name: string
   schluesselLink: string // wo man kostenlos einen API-Schlüssel bekommt
+  hinweis: string // kurzer Tipp zum kostenlosen Schlüssel
   standardModell: string // für Text
   standardBildModell: string // für Fragen mit Bild ("" = kann keine Bilder)
 }
@@ -17,6 +18,7 @@ export const ANBIETER: AnbieterInfo[] = [
     id: 'gemini',
     name: 'Google Gemini',
     schluesselLink: 'https://aistudio.google.com/apikey',
+    hinweis: 'Mit Google-Konto anmelden, "Create API key" tippen. Kann Bilder.',
     standardModell: 'gemini-2.5-flash',
     standardBildModell: 'gemini-2.5-flash',
   },
@@ -24,6 +26,7 @@ export const ANBIETER: AnbieterInfo[] = [
     id: 'groq',
     name: 'Groq',
     schluesselLink: 'https://console.groq.com/keys',
+    hinweis: 'Sehr schnell. Konto anlegen, "Create API Key" tippen.',
     standardModell: 'llama-3.3-70b-versatile',
     standardBildModell: 'meta-llama/llama-4-scout-17b-16e-instruct',
   },
@@ -31,6 +34,9 @@ export const ANBIETER: AnbieterInfo[] = [
     id: 'mistral',
     name: 'Mistral',
     schluesselLink: 'https://console.mistral.ai/api-keys',
+    hinweis:
+      'Beim Anmelden den kostenlosen Tarif "Experiment" wählen (Handynummer nötig, keine Kreditkarte). ' +
+      'Achtung: Mistral darf Anfragen aus dem Gratis-Tarif zum Training nutzen.',
     standardModell: 'mistral-small-latest',
     standardBildModell: 'mistral-small-latest',
   },
@@ -38,8 +44,9 @@ export const ANBIETER: AnbieterInfo[] = [
     id: 'openrouter',
     name: 'OpenRouter',
     schluesselLink: 'https://openrouter.ai/keys',
-    standardModell: 'meta-llama/llama-3.3-70b-instruct:free',
-    standardBildModell: 'google/gemma-3-27b-it:free',
+    hinweis: 'Viele Gratis-Modelle (enden auf ":free"). Die App sucht sich selbst ein passendes aus.',
+    standardModell: 'google/gemma-4-31b-it:free',
+    standardBildModell: 'google/gemma-4-31b-it:free',
   },
 ]
 
@@ -177,4 +184,101 @@ async function leseJson(antwort: Response): Promise<any> {
     throw new KiFehler(`${grund} (${s})${detail ? ': ' + String(detail).slice(0, 150) : ''}`, s)
   }
   return daten
+}
+
+// ---------- Schlüssel erkennen und Modelle automatisch wählen ----------
+
+// Am Anfang des Schlüssels sieht man meistens, von welchem Anbieter er ist.
+// Mistral-Schlüssel haben keinen festen Anfang (nur 32 Buchstaben/Ziffern).
+export function erkenneAnbieter(schluessel: string): AnbieterId | null {
+  const s = schluessel.trim()
+  if (s.startsWith('AIza')) return 'gemini'
+  if (s.startsWith('gsk_')) return 'groq'
+  if (s.startsWith('sk-or-')) return 'openrouter'
+  if (/^[A-Za-z0-9]{32}$/.test(s)) return 'mistral'
+  return null
+}
+
+// Ein Modell, das der Anbieter gerade anbietet
+export interface ModellInfo {
+  id: string
+  bild: boolean // versteht Bilder?
+}
+
+// Fragt beim Anbieter nach, welche Modelle es mit diesem Schlüssel gibt.
+// Klappt das, ist der Schlüssel gleichzeitig als gültig bestätigt.
+export async function ladeModellListe(id: AnbieterId, schluessel: string, signal?: AbortSignal): Promise<ModellInfo[]> {
+  if (id === 'gemini') {
+    const antwort = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+      signal,
+      headers: { 'x-goog-api-key': schluessel },
+    })
+    const daten = await leseJson(antwort)
+    return (daten?.models ?? [])
+      .filter((m: any) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
+      .map((m: any) => ({ id: String(m.name).replace(/^models\//, ''), bild: true }))
+  }
+  const adresse = {
+    groq: 'https://api.groq.com/openai/v1/models',
+    mistral: 'https://api.mistral.ai/v1/models',
+    openrouter: 'https://openrouter.ai/api/v1/models',
+  }[id]
+  const antwort = await fetch(adresse, { signal, headers: { Authorization: `Bearer ${schluessel}` } })
+  const daten = await leseJson(antwort)
+  const liste: any[] = daten?.data ?? []
+  if (id === 'mistral') {
+    return liste
+      .filter((m) => m.capabilities?.completion_chat !== false)
+      .map((m) => ({ id: m.id, bild: Boolean(m.capabilities?.vision) }))
+  }
+  if (id === 'openrouter') {
+    // Nur kostenlose Modelle, sonst würde Geld (Guthaben) verbraucht
+    return liste
+      .filter((m) => String(m.id).endsWith(':free') && !String(m.id).startsWith('~'))
+      .map((m) => ({ id: m.id, bild: (m.architecture?.input_modalities ?? []).includes('image') }))
+  }
+  // Groq: verrät keine Fähigkeiten, also am Namen erkennen
+  return liste
+    .filter((m) => !/whisper|tts|guard|playai|orpheus|compound|allam/i.test(m.id))
+    .map((m) => ({ id: m.id, bild: /llama-4|vision/i.test(m.id) }))
+}
+
+// Wunschliste pro Anbieter: das erste Modell, das es gibt, wird genommen.
+const VORLIEBEN: Record<AnbieterId, RegExp[]> = {
+  gemini: [], // wird unten nach Versionsnummer gewählt
+  groq: [/^llama-3\.3-70b/, /gpt-oss-120b/, /qwen3?-32b/, /kimi/, /llama-4-maverick/, /llama-4-scout/, /llama/],
+  mistral: [/^mistral-small-latest$/, /^mistral-medium-latest$/, /^mistral-large-latest$/, /small/, /medium/],
+  openrouter: [/gemma-4-31b/, /gemma/, /glm/, /nemotron-3-ultra/, /llama-3\.3-70b/, /deepseek/, /qwen/, /llama/, /mistral/],
+}
+
+function nachVorliebe(modelle: ModellInfo[], vorlieben: RegExp[]): string {
+  for (const muster of vorlieben) {
+    const treffer = modelle.find((m) => muster.test(m.id))
+    if (treffer) return treffer.id
+  }
+  return modelle[0]?.id ?? ''
+}
+
+// Bei Gemini: das neueste normale "Flash"-Modell (schnell, großzügiges Gratis-Limit)
+function besterGemini(modelle: ModellInfo[]): string {
+  const version = (id: string) => Number(id.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0)
+  const sortiert = (liste: ModellInfo[]) => [...liste].sort((a, b) => version(b.id) - version(a.id))
+  const flash = modelle.filter((m) => /^gemini-[\d.]+-flash/.test(m.id) && !/image|tts|live|audio|thinking/.test(m.id))
+  const stabil = flash.filter((m) => !/lite|preview|exp|\d{3,}$/.test(m.id))
+  const wahl = sortiert(stabil)[0] ?? sortiert(flash.filter((m) => !/lite/.test(m.id)))[0] ?? sortiert(flash)[0]
+  return wahl?.id ?? ''
+}
+
+// Wählt aus der Liste je ein Modell für Text und für Bilder ("" = keine Bilder möglich)
+export function waehleModelle(id: AnbieterId, modelle: ModellInfo[]): { modell: string; bildModell: string } {
+  if (id === 'gemini') {
+    const m = besterGemini(modelle)
+    return { modell: m, bildModell: m }
+  }
+  const vorlieben = VORLIEBEN[id]
+  const mitBild = modelle.filter((m) => m.bild)
+  return {
+    modell: nachVorliebe(modelle, vorlieben),
+    bildModell: mitBild.length ? nachVorliebe(mitBild, vorlieben) : '',
+  }
 }
