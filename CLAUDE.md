@@ -77,5 +77,10 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   Import nur mit Beispieldatei getestet, nicht mit echter WebUntis-Datei. Schule des Nutzers: gym-lindlar
   (WebUntis). Export im Menü nicht gefunden → Anleitung nennt Profil → Freigaben → iCal. Klappt das nicht:
   in Schritt 9 direkte WebUntis-Anmeldung in der Android-App (natives HTTP, Zugangsdaten nur auf dem Gerät).
+- Schritt 4 fertig: Mitschrift (Seite Notizen = Liste mit Fach-Filter + Suche, src/pages/Mitschrift.tsx unter #/notizen/:id,
+  speichert beim Tippen, Lesen-Ansicht mit Markdown/KaTeX). "Neue Mitschrift" (src/components/NeueMitschrift.tsx, auch auf Start)
+  schlägt per `passendesFach()` das aktuelle Fach vor. Spracheingabe src/lib/sprache.ts (Web Speech API, de-DE, nur manuell,
+  rote Anzeige, kein Ton gespeichert, Befehle "neue Zeile"/"neuer Absatz"). Leere Mitschriften werden beim Öffnen der Liste gelöscht.
+  Offen: Spracheingabe nur simuliert getestet; iPad-Homescreen-App kann sie blockieren (Hinweis + Tastatur-Mikrofon als Alternative).
 - Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

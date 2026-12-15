@@ -666,3 +666,70 @@ details.karte[open] > summary h2::before {
 .fach-chip .farbpunkt {
   margin-right: 6px;
 }
+
+/* ---------- Mitschriften ---------- */
+.notiz-liste {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rand);
+}
+.notiz-zeile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rand);
+  border-left: 5px solid var(--rand);
+  color: var(--text);
+  text-decoration: none;
+}
+.notiz-titel {
+  font-weight: 600;
+}
+.kopfzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.zurueck-knopf {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.mitschrift {
+  border-left: 5px solid var(--rand);
+}
+.mitschrift-titel {
+  font-size: 1.4rem;
+}
+.mitschrift-kopf {
+  flex-wrap: wrap;
+}
+.fach-wahl-knopf {
+  display: inline-flex;
+  align-items: center;
+}
+.zeile input.datum-feld {
+  flex: 0 1 200px;
+}
+.mitschrift-text {
+  min-height: 50vh;
+  line-height: 1.6;
+}
+.aufnahme-anzeige {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border: 2px solid var(--gefahr);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  padding: 8px 12px;
+}
+.aufnahme-anzeige strong {
+  color: var(--gefahr);
+}

@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import Start from './pages/Start'
 import Faecher from './pages/Faecher'
 import Notizen from './pages/Notizen'
+import Mitschrift from './pages/Mitschrift'
 import Lernen from './pages/Lernen'
 import Einstellungen from './pages/Einstellungen'
 
@@ -14,6 +15,7 @@ export default function App() {
         <Route index element={<Start />} />
         <Route path="faecher" element={<Faecher />} />
         <Route path="notizen" element={<Notizen />} />
+        <Route path="notizen/:id" element={<Mitschrift />} />
         <Route path="lernen" element={<Lernen />} />
         <Route path="einstellungen" element={<Einstellungen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
