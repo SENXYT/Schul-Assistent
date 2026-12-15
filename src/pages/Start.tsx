@@ -4,6 +4,7 @@ import { plattformName } from '../lib/platform'
 import JetztKarte from '../components/JetztKarte'
 import NeueMitschrift from '../components/NeueMitschrift'
 import SchnellFragen from '../components/SchnellFragen'
+import TermineVorschau from '../components/TermineVorschau'
 
 export default function Start() {
   // useLiveQuery: aktualisiert sich automatisch, wenn sich die Datenbank ändert
@@ -22,6 +23,8 @@ export default function Start() {
       <p className="leise">Dein Schul-Assistent ist bereit. Läuft gerade auf: {plattformName()}</p>
 
       <JetztKarte />
+
+      <TermineVorschau />
 
       <div className="kacheln">
         <div className="kachel">

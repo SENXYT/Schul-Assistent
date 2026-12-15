@@ -130,6 +130,9 @@ a {
   color: var(--text);
   text-decoration: none;
 }
+.nav-kurz {
+  display: none;
+}
 .nav-punkt.active {
   border-left-color: var(--akzent);
   background: var(--akzent-zart);
@@ -350,6 +353,17 @@ details.karte[open] > summary h2::before {
   }
   .nav-punkt.active {
     border-top-color: var(--akzent);
+  }
+  /* 8 Menüpunkte: in der schmalen Leiste kurze Namen und etwas kleinere Schrift */
+  .nav-punkt {
+    font-size: 0.75rem;
+    padding: 0 2px;
+  }
+  .nav-name {
+    display: none;
+  }
+  .nav-kurz {
+    display: inline;
   }
   .inhalt {
     padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 24px
@@ -789,4 +803,56 @@ details.karte[open] > summary h2::before {
   .schnell-knopf {
     bottom: calc(env(safe-area-inset-bottom) + 66px); /* über der Menüleiste */
   }
+}
+
+/* ---------- Termine (Schritt 6) ---------- */
+.termin-liste {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rand);
+}
+.termin-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--rand);
+  border-left: 5px solid var(--rand);
+}
+.termin-haken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.termin-text {
+  flex: 1;
+  min-width: 0;
+}
+.termin-gruppe {
+  font-size: 1rem;
+  margin: 14px 0 0;
+}
+.warnung {
+  color: var(--gefahr);
+}
+.durchgestrichen {
+  text-decoration: line-through;
+}
+.link-knopf {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---------- Suche: Treffer hervorheben ---------- */
+mark {
+  background: var(--akzent-zart);
+  color: var(--akzent);
+  font-weight: 600;
+  padding: 0 1px;
 }

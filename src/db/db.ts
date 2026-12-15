@@ -40,8 +40,10 @@ export interface Termin {
   fachId?: number
   art: 'hausaufgabe' | 'klausur' | 'sonstiges'
   titel: string
-  datum: string
+  datum: string // Fälligkeit, z. B. "2026-12-17"
   erledigt: boolean
+  notiz?: string // Zusatz, z. B. "S. 54 Nr. 3a–c" (seit Schritt 6)
+  erstelltAm?: number // seit Schritt 6
 }
 
 // Eine Stunde im Stundenplan: an welchem Tag, in welcher Stunde, welches Fach.

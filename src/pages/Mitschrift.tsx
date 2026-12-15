@@ -3,8 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, wirdGenutzt, type Notiz } from '../db/db'
 import { useSpracheingabe, spracheHinweis, spracheVerfuegbar } from '../lib/sprache'
-import { datumSchoen } from '../lib/notizen'
+import { datumSchoen, neueNotiz } from '../lib/notizen'
+import { fasseNotizZusammen } from '../lib/zusammenfassung'
 import Markdown from '../components/Markdown'
+import Zusammenfassung from '../components/Zusammenfassung'
 
 // Eine Mitschrift schreiben oder ansehen. Alles wird sofort beim Tippen gespeichert.
 
@@ -174,6 +176,33 @@ export default function Mitschrift() {
             <p className="leise klein">Wird automatisch gespeichert.</p>
           </div>
         )}
+      </section>
+
+      <section className="karte">
+        <h2>Zusammenfassung</h2>
+        <p className="leise klein">Die KI fasst diese Mitschrift kurz zusammen und stellt Fragen zur Selbstkontrolle.</p>
+        <Zusammenfassung
+          knopfText="Zusammenfassen"
+          gesperrt={notiz.text.trim().length < 40 ? 'Erst etwas mehr mitschreiben, dann lohnt sich eine Zusammenfassung.' : undefined}
+          erstellen={() => fasseNotizZusammen(notiz, fach?.name ?? 'unbekannt')}
+          aktionen={[
+            {
+              text: 'An Mitschrift anhängen',
+              tun: (z) => {
+                aendern({ text: notiz.text.trimEnd() + '\n\n## Zusammenfassung\n\n' + z.trim() + '\n' })
+                setLesen(true)
+              },
+            },
+            {
+              text: 'Als neue Mitschrift speichern',
+              tun: async (z) => {
+                const id = await neueNotiz(notiz.fachId)
+                await db.notizen.update(id, { titel: 'Zusammenfassung: ' + (notiz.titel.trim() || datumSchoen(notiz.datum)), text: z.trim() })
+                navigate(`/notizen/${id}`)
+              },
+            },
+          ]}
+        />
       </section>
 
       <div className="knopfgruppe">

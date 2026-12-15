@@ -3,6 +3,7 @@ import JetztKarte from '../components/JetztKarte'
 import StundenplanTabelle from '../components/StundenplanTabelle'
 import ZeitrasterEditor from '../components/ZeitrasterEditor'
 import WebUntisImport from '../components/WebUntisImport'
+import MeinPlanKarte from '../components/MeinPlanKarte'
 
 // Seite "Fächer": Fächer verwalten, Stundenplan eintragen, Uhrzeiten einstellen
 export default function Faecher() {
@@ -14,6 +15,7 @@ export default function Faecher() {
       <FaecherListe />
       <StundenplanTabelle />
       <ZeitrasterEditor />
+      <MeinPlanKarte />
     </div>
   )
 }

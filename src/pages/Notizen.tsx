@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, wirdGenutzt } from '../db/db'
-import { datumSchoen, leereNotizenLoeschen, notizTitel } from '../lib/notizen'
+import { datumSchoen, heuteISO, leereNotizenLoeschen, neueNotiz, notizTitel } from '../lib/notizen'
+import { fasseFachZusammen } from '../lib/zusammenfassung'
 import NeueMitschrift from '../components/NeueMitschrift'
+import Zusammenfassung from '../components/Zusammenfassung'
 
 // Liste aller Mitschriften, neueste zuerst. Filter nach Fach und einfache Suche.
 
 export default function Notizen() {
   const [fachFilter, setFachFilter] = useState<number | null>(null)
   const [suche, setSuche] = useState('')
+  const navigate = useNavigate()
 
   // Beim Öffnen: angefangene, aber leere Mitschriften wegräumen
   useEffect(() => {
@@ -96,6 +99,32 @@ export default function Notizen() {
           </ul>
         )}
       </section>
+
+      {fachFilter !== null && (
+        <section className="karte">
+          <h2>Lernzettel {fachNachId.get(fachFilter)?.name}</h2>
+          <p className="leise klein">
+            Die KI fasst {liste.length === 1 ? 'die angezeigte Mitschrift' : `die ${liste.length} angezeigten Mitschriften`} zu einem
+            Lernzettel zusammen. Mit der Suche oben kannst du die Auswahl eingrenzen (z. B. auf ein Thema).
+          </p>
+          <Zusammenfassung
+            key={fachFilter}
+            knopfText="Lernzettel erstellen"
+            gesperrt={liste.length === 0 ? 'Keine Mitschriften ausgewählt.' : undefined}
+            erstellen={() => fasseFachZusammen(liste.slice(0, 30), fachNachId.get(fachFilter)?.name ?? 'unbekannt')}
+            aktionen={[
+              {
+                text: 'Als Mitschrift speichern',
+                tun: async (z) => {
+                  const id = await neueNotiz(fachFilter)
+                  await db.notizen.update(id, { titel: `Lernzettel (${datumSchoen(heuteISO())})`, text: z.trim() })
+                  navigate(`/notizen/${id}`)
+                },
+              },
+            ]}
+          />
+        </section>
+      )}
     </div>
   )
 }

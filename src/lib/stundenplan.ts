@@ -7,25 +7,25 @@ import { db, wirdGenutzt, type Fach, type Stunde } from '../db/db'
 // - herausfinden, welches Fach gerade dran ist
 
 export interface Zeit {
-  beginn: string // "07:55"
-  ende: string // "08:40"
+  beginn: string // "07:35"
+  ende: string // "08:20"
 }
 
 export const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']
 export const TAGE_KURZ = ['Mo', 'Di', 'Mi', 'Do', 'Fr']
 
-// Typisches Raster mit 45-Minuten-Stunden. Jede Schule ist anders → in der App änderbar.
+// Zeitraster des Gymnasiums Lindlar (45-Minuten-Stunden). In der App änderbar.
 export const STANDARD_RASTER: Zeit[] = [
-  { beginn: '07:55', ende: '08:40' },
-  { beginn: '08:45', ende: '09:30' },
-  { beginn: '09:50', ende: '10:35' },
-  { beginn: '10:40', ende: '11:25' },
-  { beginn: '11:45', ende: '12:30' },
-  { beginn: '12:35', ende: '13:20' },
-  { beginn: '13:30', ende: '14:15' },
-  { beginn: '14:15', ende: '15:00' },
-  { beginn: '15:05', ende: '15:50' },
-  { beginn: '15:50', ende: '16:35' },
+  { beginn: '07:35', ende: '08:20' },
+  { beginn: '08:25', ende: '09:10' },
+  { beginn: '09:25', ende: '10:10' },
+  { beginn: '10:10', ende: '10:55' },
+  { beginn: '11:15', ende: '12:00' },
+  { beginn: '12:05', ende: '12:50' },
+  { beginn: '13:05', ende: '13:50' },
+  { beginn: '13:55', ende: '14:40' },
+  { beginn: '14:40', ende: '15:25' },
+  { beginn: '15:25', ende: '16:10' },
 ]
 
 const RASTER_SCHLUESSEL = 'stundenRaster'

@@ -87,5 +87,11 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   Spracheingabe, "Als Mitschrift speichern". Gespräch in sessionStorage (src/lib/gespraech.ts, inkl. KI-Anweisungen). Schnell-Knopf
   unten rechts auf allen Seiten (src/components/SchnellKnopf.tsx) + Karte auf Start; Android-Verknüpfungen im Manifest (langes Drücken).
   Offen: nur mit simulierter KI getestet; Bild geht bei jeder Nachfrage mit (kostet Limit).
-- Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
+- Schritt 6 fertig: Seite Termine (#/termine: Hausaufgabe/Klausur/Sonstiges, Fach nach Stundenplan, Datum "Nächste Stunde"
+  per `naechsteStunde()` in src/lib/termine.ts, abhaken, ändern) + Karte "Als Nächstes" auf Start. Zusammenfassung per KI
+  (src/lib/zusammenfassung.ts, src/components/Zusammenfassung.tsx) in jeder Mitschrift und als Lernzettel pro Fach (Notizen,
+  Fach-Filter). Globale Suche (#/suche?q=…) über Mitschriften, Termine, Lernkarten, Fächer. Menü hat 8 Punkte (schmal: Kurznamen).
+  Persönlicher Stundenplan + Zeitraster der Schule (1. Std. 07:35) in src/lib/meinPlan.ts, wird beim ersten Start einmal eingefügt
+  (Merker `meinPlanEingefuegt`), "Fächer → Mein Stundenplan" stellt ihn wieder her. Offen: KI nur simuliert getestet.
+- Offen: A/B-Wochen werden noch nicht unterstützt. Seite Lernen ist noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.
