@@ -1,0 +1,209 @@
+/* Farben für hell und dunkel. Alles andere nutzt diese Variablen. */
+:root {
+  --hintergrund: #f4f5fb;
+  --flaeche: #ffffff;
+  --text: #0f172a;
+  --leise: #5b6478;
+  --rand: #e2e5ef;
+  --akzent: #4f46e5;
+  --akzent-text: #ffffff;
+  --akzent-zart: #eceafd;
+  --radius: 14px;
+  --nav-breite: 220px;
+  color-scheme: light;
+}
+
+:root[data-thema='dunkel'] {
+  --hintergrund: #0b1020;
+  --flaeche: #151b2e;
+  --text: #e8ebf5;
+  --leise: #9aa3b8;
+  --rand: #262e46;
+  --akzent: #818cf8;
+  --akzent-text: #0b1020;
+  --akzent-zart: #1f2547;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  background: var(--hintergrund);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin: 0 0 0.3rem;
+}
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+.leise {
+  color: var(--leise);
+}
+
+/* Grundaufbau: Menü + Inhalt. Querformat/breit = Menü links */
+.rahmen {
+  display: flex;
+  height: 100%;
+}
+
+.navigation {
+  width: var(--nav-breite);
+  flex-shrink: 0;
+  background: var(--flaeche);
+  border-right: 1px solid var(--rand);
+  padding: calc(env(safe-area-inset-top) + 16px) 12px 16px calc(env(safe-area-inset-left) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 6px 12px 16px;
+  color: var(--akzent);
+}
+
+.nav-punkt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px; /* große Tippfläche für Finger */
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+.nav-punkt.active {
+  background: var(--akzent-zart);
+  color: var(--akzent);
+}
+.nav-symbol {
+  font-size: 1.3rem;
+}
+
+.inhalt {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 24px) 32px 24px;
+}
+
+.seite {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.karte p {
+  margin: 0.4rem 0 0;
+}
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.kachel {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+}
+.kachel-zahl {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--akzent);
+}
+
+.knopfgruppe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.knopf {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--rand);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.knopf.aktiv {
+  border-color: var(--akzent);
+  background: var(--akzent-zart);
+  color: var(--akzent);
+}
+.knopf.haupt {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+}
+.knopf:active {
+  transform: scale(0.98);
+}
+
+/* Schmal (Hochformat, Split View, Handy): Menü als Leiste unten */
+@media (max-width: 760px) {
+  .rahmen {
+    flex-direction: column-reverse;
+  }
+  .navigation {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    border-right: none;
+    border-top: 1px solid var(--rand);
+    padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px)
+      calc(env(safe-area-inset-left) + 6px);
+    gap: 0;
+  }
+  .logo {
+    display: none;
+  }
+  .nav-punkt {
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 6px;
+    font-size: 0.75rem;
+    min-width: 56px;
+    justify-content: center;
+  }
+  .inhalt {
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 24px
+      calc(env(safe-area-inset-left) + 16px);
+  }
+}

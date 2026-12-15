@@ -1,0 +1,54 @@
+# Schul-Assistent
+
+KI-Lernassistent für die Schule (Oberstufe NRW). Nur privat, nicht für App-Stores.
+Der Nutzer ist Programmier-Anfänger und hat nur ein Android-Tablet: alles einfach und auf Deutsch erklären.
+
+## Technik
+- Eine Codebasis: Vite + React + TypeScript, ab Schritt 9 zusätzlich Capacitor.
+- Web-App (PWA) muss in Safari auf dem iPad perfekt laufen: Touch, Querformat, Split View, Homescreen, offline (außer KI).
+- Android-App (APK) ab Schritt 9 über Capacitor mit nativen Extras.
+- Daten nur lokal in IndexedDB (Dexie), Export/Import als JSON. Dunkelmodus.
+- Navigation mit HashRouter (wegen GitHub Pages). Veröffentlichung: GitHub Actions → GitHub Pages
+  (https://senxyt.github.io/Schul-Assistent/).
+- KI über "Provider-Router": Gemini, Groq, Mistral, OpenRouter. Bei 429/Fehler nächster Anbieter.
+  Bilder nur an Anbieter mit Bildverständnis.
+- API-Schlüssel nur lokal in den Einstellungen, NIE im Code/Repo und nie im JSON-Export.
+- Limits sparen: Bilder verkleinern, Texte kürzen, Antworten cachen, Zähler pro Anbieter.
+- KI-Antworten mit Markdown + KaTeX darstellen.
+- Aufnahmen nur manuell gestartet, sichtbare Anzeige, Audio nie speichern.
+- Plattform-Erkennung (src/lib/platform.ts): nicht verfügbare Funktionen ausblenden und erklären.
+
+## Ordner
+- src/pages: eine Datei pro Seite
+- src/components: wiederverwendbare Teile (z. B. Layout)
+- src/db: Datenbank (db.ts) und Sicherung (backup.ts)
+- src/lib: Helfer (Theme, Plattform)
+
+## Fahrplan
+1. Einrichtung
+2. KI-Router + Einstellungen
+3. Fächer + Stundenplan (aktuelles Fach per Uhrzeit)
+4. Mitschrift + Spracheingabe
+5. Screenshot-Frage + Tutor-Modus + Schnell-Knopf
+6. Zusammenfassung + Hausaufgaben/Termine + globale Suche
+7. Lernkarten (SM-2)
+8. Klausurplaner
+9. Android-App (Capacitor, APK über GitHub Actions, Teilen-Funktion, native Spracherkennung)
+10. Schwebende Blase über anderen Apps
+11. Live-Bildschirm (MediaProjection + lokale Texterkennung mit ML Kit)
+
+Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, Vokabeln, mündliche Prüfung.
+
+## Arbeitsregeln
+- Pro Sitzung nur EIN Fahrplan-Schritt.
+- Code einfach halten und auf Deutsch kommentieren.
+- Nur die Dateien lesen, die für den Schritt nötig sind.
+- Vor dem Hochladen `npm run build` ausführen, er muss fehlerfrei durchlaufen.
+- Am Ende: hochladen (veröffentlicht automatisch), Link geben, sagen was auf Android und iPad zu testen ist,
+  und unter STAND 2–3 Zeilen ergänzen (was fertig ist, offene Probleme).
+- Wenn etwas auf einer Plattform nicht geht: ehrlich sagen und eine Alternative vorschlagen.
+
+## Stand
+- Schritt 1 fertig: Gerüst, PWA (Manifest, Offline, iPad-Homescreen), Dexie-Datenbank mit Tabellen
+  faecher/notizen/karten/termine/einstellungen, Export/Import (Einstellungen), Dunkelmodus, Navigation, Pages-Deploy.
+- Offen: Seiten Fächer/Notizen/Lernen sind noch Platzhalter.

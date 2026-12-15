@@ -1,0 +1,72 @@
+import { useRef, useState } from 'react'
+import { exportieren, importieren } from '../db/backup'
+import { ladeThema, setzeThema, type Thema } from '../lib/theme'
+
+export default function Einstellungen() {
+  const [thema, setThemaState] = useState<Thema>(ladeThema())
+  const [meldung, setMeldung] = useState<string>('')
+  const dateiFeld = useRef<HTMLInputElement>(null)
+
+  function themaWaehlen(t: Thema) {
+    setzeThema(t)
+    setThemaState(t)
+  }
+
+  async function sicherungLaden(e: React.ChangeEvent<HTMLInputElement>) {
+    const datei = e.target.files?.[0]
+    e.target.value = '' // damit dieselbe Datei nochmal gewählt werden kann
+    if (!datei) return
+    if (!confirm('Achtung: Deine jetzigen Daten werden durch die Sicherung ersetzt. Fortfahren?')) return
+    try {
+      setMeldung('✅ ' + (await importieren(datei)))
+    } catch (fehler) {
+      setMeldung('❌ ' + (fehler as Error).message)
+    }
+  }
+
+  return (
+    <div className="seite">
+      <h1>⚙️ Einstellungen</h1>
+
+      <section className="karte">
+        <h2>Aussehen</h2>
+        <div className="knopfgruppe" role="radiogroup" aria-label="Farbschema">
+          {(['system', 'hell', 'dunkel'] as Thema[]).map((t) => (
+            <button
+              key={t}
+              role="radio"
+              aria-checked={thema === t}
+              className={thema === t ? 'knopf aktiv' : 'knopf'}
+              onClick={() => themaWaehlen(t)}
+            >
+              {t === 'system' ? '📱 Wie Gerät' : t === 'hell' ? '☀️ Hell' : '🌙 Dunkel'}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="karte">
+        <h2>Sicherung</h2>
+        <p className="leise">
+          Deine Daten liegen nur auf diesem Gerät. Lade ab und zu eine Sicherung herunter. API-Schlüssel sind darin nie
+          enthalten.
+        </p>
+        <div className="knopfgruppe">
+          <button className="knopf haupt" onClick={() => exportieren()}>
+            ⬇️ Sicherung herunterladen
+          </button>
+          <button className="knopf" onClick={() => dateiFeld.current?.click()}>
+            ⬆️ Sicherung einspielen
+          </button>
+          <input ref={dateiFeld} type="file" accept="application/json,.json" hidden onChange={sicherungLaden} />
+        </div>
+        {meldung && <p>{meldung}</p>}
+      </section>
+
+      <section className="karte">
+        <h2>KI-Anbieter</h2>
+        <p className="leise">Kommt in Schritt 2: Hier trägst du deine API-Schlüssel ein.</p>
+      </section>
+    </div>
+  )
+}
