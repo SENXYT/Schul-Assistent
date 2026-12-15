@@ -83,7 +83,8 @@ export default function UntisEinstellungen() {
       return ergebnisText(await untisNeuesUebernehmen(true))
     })
 
-  if (!status) return <p className="leise">Lädt …</p>
+  // Klappt das Abfragen nicht, den Fehler zeigen (statt ewig "Lädt …")
+  if (!status) return meldung ? <p className="meldung">{meldung}</p> : <p className="leise">Lädt …</p>
 
   if (!status.angemeldet) {
     return (

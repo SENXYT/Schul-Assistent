@@ -40,6 +40,12 @@ export default function Einstellungen() {
     <div className="seite">
       <h1>Einstellungen</h1>
 
+      {/* Ganz oben, damit man es leicht findet (Startseite verlinkt hierher) */}
+      <section className="karte" id="webuntis">
+        <h2>WebUntis verbinden</h2>
+        <UntisEinstellungen />
+      </section>
+
       <section className="karte">
         <h2>Aussehen</h2>
         <div className="knopfgruppe" role="radiogroup" aria-label="Farbschema">
@@ -94,11 +100,6 @@ export default function Einstellungen() {
           </p>
         </section>
       )}
-
-      <section className="karte">
-        <h2>WebUntis-Abgleich</h2>
-        <UntisEinstellungen />
-      </section>
 
       <AutoErkennenEinstellung />
 

@@ -9,6 +9,7 @@ import SchnellFragen from '../components/SchnellFragen'
 import TermineVorschau from '../components/TermineVorschau'
 import LernplanHeute from '../components/LernplanHeute'
 import PlanAenderungen from '../components/PlanAenderungen'
+import UntisHinweis from '../components/UntisHinweis'
 import AutoEintraege from '../components/AutoEintraege'
 import Berechtigungen, { EINSTELLUNG_GEFRAGT, nochOffen } from '../components/Berechtigungen'
 
@@ -45,6 +46,8 @@ export default function Start() {
           </div>
         </section>
       )}
+
+      <UntisHinweis />
 
       <JetztKarte />
 
