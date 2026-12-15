@@ -360,3 +360,233 @@ a {
   border: 1px solid var(--rand);
   padding: 4px 8px;
 }
+
+/* ---------- Schritt 3: Fächer und Stundenplan ---------- */
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+}
+.knopf.gefahr {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+.fach-liste {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fach-zeile {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--hintergrund);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.farbpunkt {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.fach-name {
+  flex: 1;
+  font-weight: 500;
+}
+.kurs-marke {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--akzent-zart);
+  color: var(--akzent);
+}
+.kurs-marke.lk {
+  background: var(--akzent);
+  color: var(--akzent-text);
+}
+.fach-formular {
+  margin-top: 12px;
+  border-top: 1px solid var(--rand);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.farbwahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.farbfeld {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+}
+.farbfeld.gewaehlt {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--flaeche) inset;
+}
+
+/* Stundenplan-Tabelle: auf schmalen Bildschirmen seitlich wischbar */
+.plan-rahmen {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 8px;
+}
+.plan {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+.plan th {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.plan th.heute {
+  color: var(--akzent);
+}
+.plan-zeit-kopf,
+.plan-zeit {
+  width: 56px;
+}
+.plan-zeit {
+  text-align: center;
+  line-height: 1.2;
+}
+.plan-feld {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 10px;
+  border: 1px solid var(--rand);
+  background: var(--hintergrund);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.plan-feld.laeuft {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+.plan-fach {
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-raum {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+/* Auswahl-Fenster von unten */
+.blatt-hintergrund {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.blatt {
+  background: var(--flaeche);
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fach-wahl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.fach-knopf {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 3px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.fach-knopf.gewaehlt {
+  border-color: var(--text);
+}
+
+/* Uhrzeiten-Raster */
+details.karte > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+details.karte > summary::-webkit-details-marker {
+  display: none;
+}
+details.karte > summary h2 {
+  margin: 0;
+}
+details.karte > summary h2::before {
+  content: '▸ ';
+}
+details.karte[open] > summary h2::before {
+  content: '▾ ';
+}
+.raster-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+.raster-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.raster-zeile input {
+  flex: 1;
+  min-width: 0;
+  max-width: 160px;
+}
+.raster-nr {
+  width: 32px;
+  font-weight: 600;
+}
+
+/* "Jetzt"-Karte */
+.jetzt-karte p {
+  margin: 0.4rem 0 0;
+}
+.fach-chip {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+}

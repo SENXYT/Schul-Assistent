@@ -15,6 +15,7 @@ export async function exportieren(): Promise<void> {
     notizen: await db.notizen.toArray(),
     karten: await db.karten.toArray(),
     termine: await db.termine.toArray(),
+    stunden: await db.stunden.toArray(),
     einstellungen: (await db.einstellungen.toArray()).filter((e) => !e.schluessel.startsWith(GEHEIM)),
   }
 
@@ -40,8 +41,8 @@ export async function importieren(datei: File): Promise<string> {
   }
 
   // Alles in einem Rutsch ersetzen: Entweder klappt alles oder es bleibt wie vorher.
-  await db.transaction('rw', [db.faecher, db.notizen, db.karten, db.termine, db.einstellungen], async () => {
-    await Promise.all([db.faecher.clear(), db.notizen.clear(), db.karten.clear(), db.termine.clear()])
+  await db.transaction('rw', [db.faecher, db.notizen, db.karten, db.termine, db.stunden, db.einstellungen], async () => {
+    await Promise.all([db.faecher.clear(), db.notizen.clear(), db.karten.clear(), db.termine.clear(), db.stunden.clear()])
     // Eigene geheime Einstellungen (Schlüssel) bleiben erhalten, der Rest wird ersetzt
     const alte = await db.einstellungen.toArray()
     await db.einstellungen.bulkDelete(alte.filter((e) => !e.schluessel.startsWith(GEHEIM)).map((e) => e.schluessel))
@@ -50,9 +51,10 @@ export async function importieren(datei: File): Promise<string> {
     await db.notizen.bulkAdd(daten.notizen ?? [])
     await db.karten.bulkAdd(daten.karten ?? [])
     await db.termine.bulkAdd(daten.termine ?? [])
+    await db.stunden.bulkAdd(daten.stunden ?? []) // ältere Sicherungen haben noch keinen Stundenplan
     await db.einstellungen.bulkPut((daten.einstellungen ?? []).filter((e: any) => !String(e.schluessel).startsWith(GEHEIM)))
   })
 
-  const anzahl = (daten.faecher?.length ?? 0) + (daten.notizen?.length ?? 0) + (daten.karten?.length ?? 0) + (daten.termine?.length ?? 0)
+  const anzahl = (daten.faecher?.length ?? 0) + (daten.notizen?.length ?? 0) + (daten.karten?.length ?? 0) + (daten.termine?.length ?? 0) + (daten.stunden?.length ?? 0)
   return `${anzahl} Einträge wiederhergestellt.`
 }

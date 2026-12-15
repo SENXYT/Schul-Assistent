@@ -36,6 +36,16 @@ export interface Termin {
   erledigt: boolean
 }
 
+// Eine Stunde im Stundenplan: an welchem Tag, in welcher Stunde, welches Fach.
+// Die Uhrzeiten der Stunden stehen im Zeitraster (siehe src/lib/stundenplan.ts).
+export interface Stunde {
+  id?: number
+  tag: number // 1 = Montag … 5 = Freitag
+  stunde: number // 1 = 1. Stunde, 2 = 2. Stunde …
+  fachId: number
+  raum?: string
+}
+
 // Einfacher Speicher für Einstellungen: Schlüssel → Wert
 export interface Einstellung {
   schluessel: string
@@ -57,6 +67,7 @@ export const db = new Dexie('schul-assistent') as Dexie & {
   termine: EntityTable<Termin, 'id'>
   einstellungen: EntityTable<Einstellung, 'schluessel'>
   kiCache: EntityTable<KiCache, 'schluessel'>
+  stunden: EntityTable<Stunde, 'id'>
 }
 
 // Version 1 des Datenbank-Aufbaus. "++id" = Nummer wird automatisch vergeben,
@@ -72,4 +83,9 @@ db.version(1).stores({
 // Version 2: zusätzlich der KI-Antwort-Zwischenspeicher
 db.version(2).stores({
   kiCache: 'schluessel, zeit',
+})
+
+// Version 3: Stundenplan. "[tag+stunde]" = schnelle Suche nach Tag und Stunde zusammen
+db.version(3).stores({
+  stunden: '++id, [tag+stunde], fachId',
 })

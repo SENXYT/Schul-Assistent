@@ -54,5 +54,8 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
 - Schritt 2 fertig: KI-Router (src/lib/ki: Gemini/Groq/Mistral/OpenRouter, Reihenfolge, Wechsel bei 429/Fehler,
   Bild-Verkleinerung, Text-Kürzung, Antwort-Cache in Tabelle kiCache, Tageszähler + eigenes Limit), Einstellungen
   mit Schlüsseln (geheim_*), Test-Knopf, Testfeld mit Markdown + KaTeX (src/components/Markdown.tsx).
-- Offen: Seiten Fächer/Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
+- Schritt 3 fertig: Fächer anlegen/ändern/löschen (Name, GK/LK, Farbe), Stundenplan Mo–Fr (Tabelle `stunden`, DB-Version 3,
+  Doppelstunde, Raum), änderbares Zeitraster (Einstellung `stundenRaster`), "Jetzt"-Karte auf Start + Fächer.
+  src/lib/stundenplan.ts: `useJetzt()` und `passendesFach()` für Schritt 4 nutzen. Stundenplan ist in der Sicherung.
+- Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

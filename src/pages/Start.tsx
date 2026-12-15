@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { plattformName } from '../lib/platform'
+import JetztKarte from '../components/JetztKarte'
 
 export default function Start() {
   // useLiveQuery: aktualisiert sich automatisch, wenn sich die Datenbank ändert
@@ -17,6 +18,8 @@ export default function Start() {
     <div className="seite">
       <h1>{gruss}! 👋</h1>
       <p className="leise">Dein Schul-Assistent ist bereit. Läuft gerade auf: {plattformName()}</p>
+
+      <JetztKarte />
 
       <div className="kacheln">
         <div className="kachel">
@@ -35,7 +38,7 @@ export default function Start() {
 
       <div className="karte">
         <h2>Als nächstes</h2>
-        <p>KI-Anbieter und API-Schlüssel einrichten (Schritt 2), danach Fächer und Stundenplan anlegen (Schritt 3).</p>
+        <p>Fächer und Stundenplan anlegen (Menü „Fächer“). Bald: Mitschrift mit Spracheingabe (Schritt 4).</p>
       </div>
     </div>
   )
