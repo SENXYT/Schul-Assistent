@@ -28,6 +28,25 @@ export interface AnbieterEinstellung {
 
 const EINSTELLUNG_ANBIETER = 'kiAnbieter'
 const EINSTELLUNG_ZAEHLER = 'kiZaehler'
+const EINSTELLUNG_KOSTENLOS = 'kiNurKostenlos'
+
+// ---------- Nur kostenlose Modelle? (Standard: ja) ----------
+
+export async function ladeNurKostenlos(): Promise<boolean> {
+  return (await db.einstellungen.get(EINSTELLUNG_KOSTENLOS))?.wert !== false
+}
+
+export async function speichereNurKostenlos(nur: boolean): Promise<void> {
+  await db.einstellungen.put({ schluessel: EINSTELLUNG_KOSTENLOS, wert: nur })
+}
+
+// Modelle, aus denen "Automatisch" wählt: immer die kostenlosen.
+// Nur wenn kostenpflichtige erlaubt sind UND es kein kostenloses gibt, auch die anderen.
+async function ladeErlaubteModelle(id: AnbieterId, schluessel: string, signal?: AbortSignal) {
+  const alle = await ladeModellListe(id, schluessel, signal)
+  const frei = alle.filter((m) => m.kostenlos)
+  return frei.length > 0 || (await ladeNurKostenlos()) ? frei : alle
+}
 // Beginnt mit "geheim_" → kommt nie in die Sicherung (siehe backup.ts)
 const schluesselName = (id: AnbieterId) => `geheim_schluessel_${id}`
 
@@ -73,9 +92,9 @@ export async function speichereSchluessel(id: AnbieterId, schluessel: string): P
 // Fragt den Anbieter nach seinen Modellen und trägt passende ein.
 export async function waehleModelleNeu(id: AnbieterId, schluessel?: string): Promise<{ modell: string; bildModell: string }> {
   const s = schluessel ?? (await ladeSchluessel(id))
-  const modelle = await ladeModellListe(id, s)
+  const modelle = await ladeErlaubteModelle(id, s)
   const wahl = waehleModelle(id, modelle)
-  if (!wahl.modell) throw new Error('Der Anbieter bietet mit diesem Schlüssel gerade kein passendes Modell an.')
+  if (!wahl.modell) throw new Error('Der Anbieter bietet mit diesem Schlüssel gerade kein passendes (kostenloses) Modell an.')
   const liste = await ladeAnbieterEinstellungen()
   await speichereAnbieterEinstellungen(liste.map((e) => (e.id === id ? { ...e, ...wahl, automatisch: true } : e)))
   return wahl
@@ -100,7 +119,7 @@ export async function richteSchluesselEin(roh: string): Promise<EinrichtungsErge
   let letzterFehler = ''
   for (const id of reihenfolge) {
     try {
-      const modelle = await ladeModellListe(id, schluessel, AbortSignal.timeout(20000))
+      const modelle = await ladeErlaubteModelle(id, schluessel, AbortSignal.timeout(20000))
       const wahl = waehleModelle(id, modelle)
       if (!wahl.modell) throw new Error('kein passendes Modell gefunden')
       await speichereSchluessel(id, schluessel)

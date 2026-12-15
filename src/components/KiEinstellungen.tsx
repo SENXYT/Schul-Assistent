@@ -4,10 +4,12 @@ import {
   cacheLeeren,
   frageKI,
   ladeAnbieterEinstellungen,
+  ladeNurKostenlos,
   ladeSchluessel,
   ladeZaehler,
   richteSchluesselEin,
   speichereAnbieterEinstellungen,
+  speichereNurKostenlos,
   speichereSchluessel,
   waehleModelleNeu,
   type AnbieterEinstellung,
@@ -28,6 +30,7 @@ export default function KiEinstellungen() {
   const [meldung, setMeldung] = useState('')
   // Modelle, die der Anbieter gerade anbietet (werden beim Aufklappen geladen)
   const [modelle, setModelle] = useState<Partial<Record<AnbieterId, ModellInfo[] | 'laedt' | string>>>({})
+  const [nurKostenlos, setNurKostenlos] = useState(true)
 
   // Alles aus der Datenbank (neu) laden
   async function neuLaden() {
@@ -37,6 +40,28 @@ export default function KiEinstellungen() {
     setListe(l)
     setHatSchluessel(s)
     setZaehler(await ladeZaehler())
+    setNurKostenlos(await ladeNurKostenlos())
+  }
+
+  // Umschalten "nur kostenlose Modelle". Beim Einschalten: wer gerade ein kostenpflichtiges
+  // Modell benutzt, bekommt automatisch wieder ein kostenloses.
+  async function kostenlosUmschalten(nur: boolean) {
+    if (!nur && !confirm('Kostenpflichtige Modelle können echtes Geld kosten, wenn beim Anbieter Zahlungsdaten oder Guthaben hinterlegt sind. Trotzdem anzeigen?')) return
+    await speichereNurKostenlos(nur)
+    setNurKostenlos(nur)
+    if (nur) {
+      for (const e of liste) {
+        if (!hatSchluessel[e.id]) continue
+        try {
+          const alle = await ladeModellListe(e.id, await ladeSchluessel(e.id))
+          const frei = new Set(alle.filter((m) => m.kostenlos).map((m) => m.id))
+          if (!frei.has(e.modell) || (e.bildModell && !frei.has(e.bildModell))) await waehleModelleNeu(e.id)
+        } catch {
+          /* kein Netz: beim nächsten Mal */
+        }
+      }
+      await neuLaden()
+    }
   }
 
   useEffect(() => {
@@ -231,6 +256,7 @@ export default function KiEinstellungen() {
                 <ModellAuswahl
                   einstellung={e}
                   modelle={modelle[e.id]}
+                  nurKostenlos={nurKostenlos}
                   aendern={(feld) => feldAendern(e.id, feld)}
                   automatisch={() => modelleNeu(e.id)}
                 />
@@ -276,6 +302,16 @@ export default function KiEinstellungen() {
         </>
       )}
 
+      <label className="schalter">
+        <input type="checkbox" checked={nurKostenlos} onChange={(ev) => kostenlosUmschalten(ev.target.checked)} />
+        Nur kostenlose Modelle anbieten (empfohlen)
+      </label>
+      <p className="leise klein">
+        {nurKostenlos
+          ? 'Die App zeigt und benutzt nur Modelle, die im Gratis-Tarif der Anbieter enthalten sind. So kann nie Geld verbraucht werden.'
+          : 'Achtung: Es werden auch kostenpflichtige Modelle angezeigt (markiert mit „kostet Geld“).'}
+      </p>
+
       <div className="knopfgruppe">
         <button
           className="knopf"
@@ -300,16 +336,21 @@ const KEINE = '__keine__'
 interface AuswahlProps {
   einstellung: AnbieterEinstellung
   modelle: ModellInfo[] | 'laedt' | string | undefined
+  nurKostenlos: boolean
   aendern: (feld: Partial<AnbieterEinstellung>) => void
   automatisch: () => void
 }
 
-function ModellAuswahl({ einstellung: e, modelle, aendern, automatisch }: AuswahlProps) {
-  if (modelle === undefined || modelle === 'laedt') return <p className="leise">Lade die aktuellen Modelle des Anbieters …</p>
-  if (typeof modelle === 'string') return <p className="meldung umbruch">{modelle}</p>
+function ModellAuswahl({ einstellung: e, modelle: alleModelle, nurKostenlos, aendern, automatisch }: AuswahlProps) {
+  if (alleModelle === undefined || alleModelle === 'laedt') return <p className="leise">Lade die aktuellen Modelle des Anbieters …</p>
+  if (typeof alleModelle === 'string') return <p className="meldung umbruch">{alleModelle}</p>
+  const modelle = nurKostenlos ? alleModelle.filter((m) => m.kostenlos) : alleModelle
+  const kostet = (m: ModellInfo) => (m.kostenlos ? '' : ' – kostet Geld')
 
   const auto = e.automatisch !== false
-  const empfohlen = waehleModelle(e.id, modelle) // was "Automatisch" gerade nehmen würde
+  // Was "Automatisch" gerade nehmen würde (immer ein kostenloses, wenn es eins gibt)
+  const frei = alleModelle.filter((m) => m.kostenlos)
+  const empfohlen = waehleModelle(e.id, frei.length ? frei : modelle)
   const mitBild = modelle.filter((m) => m.bild)
   // Falls das eingetragene Modell nicht (mehr) in der Liste steht, trotzdem anzeigen
   const fehlt = (id: string, liste: ModellInfo[]) => id && !liste.some((m) => m.id === id)
@@ -328,6 +369,7 @@ function ModellAuswahl({ einstellung: e, modelle, aendern, automatisch }: Auswah
             <option key={m.id} value={m.id}>
               {m.id}
               {m.id === empfohlen.modell ? ' – empfohlen' : ''}
+              {kostet(m)}
             </option>
           ))}
         </select>
@@ -349,13 +391,14 @@ function ModellAuswahl({ einstellung: e, modelle, aendern, automatisch }: Auswah
           {mitBild.map((m) => (
             <option key={m.id} value={m.id}>
               {m.id}
+              {kostet(m)}
             </option>
           ))}
         </select>
       </label>
       <p className="leise klein">
         Die Liste kommt direkt vom Anbieter und ist damit immer aktuell
-        {e.id === 'openrouter' ? ' (nur kostenlose Modelle)' : ''}. „Automatisch“ wählt ein schnelles Modell mit
+        {nurKostenlos ? ` – es stehen nur die ${modelle.length} kostenlosen Modelle drin` : ''}. „Automatisch“ wählt ein schnelles Modell mit
         großzügigem Gratis-Limit und wechselt selbst, wenn es verschwindet.
       </p>
     </>

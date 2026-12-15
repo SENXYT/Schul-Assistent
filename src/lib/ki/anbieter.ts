@@ -203,6 +203,16 @@ export function erkenneAnbieter(schluessel: string): AnbieterId | null {
 export interface ModellInfo {
   id: string
   bild: boolean // versteht Bilder?
+  kostenlos: boolean // im Gratis-Tarif nutzbar?
+}
+
+// Welche Modelle sind kostenlos? (Stand Dezember 2026, vorsichtig geschätzt)
+// - Gemini: nur "Flash"/"Flash-Lite" und Gemma haben einen Gratis-Tarif, "Pro" usw. kosten Geld.
+// - Groq: Im Gratis-Tarif sind alle Modelle nutzbar (nur mit Limit).
+// - Mistral: Gratis-Tarif "Experiment" – die großen Spitzenmodelle (Large/Medium) sind evtl. nicht dabei.
+// - OpenRouter: nur Modelle mit ":free" am Ende bzw. Preis 0.
+function geminiKostenlos(id: string): boolean {
+  return /flash|gemma/.test(id) && !/pro/.test(id)
 }
 
 // Fragt beim Anbieter nach, welche Modelle es mit diesem Schlüssel gibt.
@@ -218,7 +228,10 @@ export async function ladeModellListe(id: AnbieterId, schluessel: string, signal
       .filter((m: any) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
       // Modelle, die nur Bilder/Ton erzeugen oder Spezialaufgaben haben, sind für uns nutzlos
       .filter((m: any) => !/tts|image|audio|live|embedding|aqa|robotics|computer-use|veo|imagen|learnlm/i.test(m.name))
-      .map((m: any) => ({ id: String(m.name).replace(/^models\//, ''), bild: true }))
+      .map((m: any) => {
+        const mid = String(m.name).replace(/^models\//, '')
+        return { id: mid, bild: true, kostenlos: geminiKostenlos(mid) }
+      })
   }
   const adresse = {
     groq: 'https://api.groq.com/openai/v1/models',
@@ -231,18 +244,22 @@ export async function ladeModellListe(id: AnbieterId, schluessel: string, signal
   if (id === 'mistral') {
     return liste
       .filter((m) => m.capabilities?.completion_chat !== false)
-      .map((m) => ({ id: m.id, bild: Boolean(m.capabilities?.vision) }))
+      .map((m) => ({ id: m.id, bild: Boolean(m.capabilities?.vision), kostenlos: !/large|medium/.test(m.id) }))
   }
   if (id === 'openrouter') {
-    // Nur kostenlose Modelle, sonst würde Geld (Guthaben) verbraucht
+    // Kostenlos = ":free" am Ende oder Preis 0 (sonst wird Guthaben verbraucht)
     return liste
-      .filter((m) => String(m.id).endsWith(':free') && !String(m.id).startsWith('~'))
-      .map((m) => ({ id: m.id, bild: (m.architecture?.input_modalities ?? []).includes('image') }))
+      .filter((m) => !String(m.id).startsWith('~') && !/^openrouter\//.test(m.id))
+      .map((m) => ({
+        id: m.id,
+        bild: (m.architecture?.input_modalities ?? []).includes('image'),
+        kostenlos: String(m.id).endsWith(':free') || (Number(m.pricing?.prompt) === 0 && Number(m.pricing?.completion) === 0),
+      }))
   }
   // Groq: verrät keine Fähigkeiten, also am Namen erkennen
   return liste
     .filter((m) => !/whisper|tts|guard|playai|orpheus|compound|allam/i.test(m.id))
-    .map((m) => ({ id: m.id, bild: /llama-4|vision/i.test(m.id) }))
+    .map((m) => ({ id: m.id, bild: /llama-4|vision/i.test(m.id), kostenlos: true }))
 }
 
 // Wunschliste pro Anbieter: das erste Modell, das es gibt, wird genommen.

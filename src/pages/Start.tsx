@@ -8,6 +8,7 @@ import NeueMitschrift from '../components/NeueMitschrift'
 import SchnellFragen from '../components/SchnellFragen'
 import TermineVorschau from '../components/TermineVorschau'
 import LernplanHeute from '../components/LernplanHeute'
+import Berechtigungen, { EINSTELLUNG_GEFRAGT, nochOffen } from '../components/Berechtigungen'
 
 export default function Start() {
   // useLiveQuery: aktualisiert sich automatisch, wenn sich die Datenbank ändert
@@ -18,6 +19,10 @@ export default function Start() {
     faellig: faelligeKarten(await db.karten.toArray()).length,
   }))
 
+  // Beim ersten Start nach den Berechtigungen fragen (bis erledigt oder "Später" getippt)
+  const berechtigungenFragen = useLiveQuery(() => nochOffen(), [])
+  const spaeter = () => db.einstellungen.put({ schluessel: EINSTELLUNG_GEFRAGT, wert: true })
+
   const tageszeit = new Date().getHours()
   const gruss = tageszeit < 11 ? 'Guten Morgen' : tageszeit < 18 ? 'Hallo' : 'Guten Abend'
 
@@ -25,6 +30,19 @@ export default function Start() {
     <div className="seite">
       <h1>{gruss}!</h1>
       <p className="leise">Dein Schul-Assistent ist bereit. Läuft gerade auf: {plattformName()}</p>
+
+      {berechtigungenFragen && (
+        <section className="karte">
+          <h2>Einrichtung</h2>
+          <p>Damit alles klappt, braucht die App ein paar Erlaubnisse. Tippe auf „Alle erlauben“ und bestätige die Fenster.</p>
+          <Berechtigungen fertig={spaeter} />
+          <div className="knopfgruppe">
+            <button className="knopf" onClick={spaeter}>
+              Später (geht auch unter Einstellungen)
+            </button>
+          </div>
+        </section>
+      )}
 
       <JetztKarte />
 

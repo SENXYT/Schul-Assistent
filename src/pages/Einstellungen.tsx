@@ -3,6 +3,7 @@ import { exportieren, importieren } from '../db/backup'
 import { ladeThema, setzeThema, type Thema } from '../lib/theme'
 import KiEinstellungen from '../components/KiEinstellungen'
 import KiTest from '../components/KiTest'
+import Berechtigungen from '../components/Berechtigungen'
 import { db } from '../db/db'
 import { EINSTELLUNG_SPRACHE, useSpracheArt, type SpracheArt } from '../lib/sprache'
 
@@ -73,6 +74,11 @@ export default function Einstellungen() {
       </section>
 
       <SpracheEinstellung />
+
+      <section className="karte">
+        <h2>Berechtigungen</h2>
+        <Berechtigungen />
+      </section>
 
       <section className="karte">
         <h2>KI ausprobieren</h2>

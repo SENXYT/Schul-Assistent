@@ -104,4 +104,8 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   Dazu: Modelle in den KI-Einstellungen per Auswahlliste (live vom Anbieter, "Automatisch" empfohlen). Spracheingabe kann jetzt Groq Whisper
   (Aufnahme in Stücken an Sprechpausen, Einstellung "Spracheingabe"), Browser-Erkennung übernimmt beim Stoppen auch nicht fertigen Text.
   Offen: Whisper nur mit Test-Mikrofon + simulierter Antwort getestet.
+- Nachtrag 8: Berechtigungen (src/lib/berechtigungen.ts, src/components/Berechtigungen.tsx): Mikrofon, dauerhafter Speicher, Zwischenablage;
+  Karte "Einrichtung" auf Start beim ersten Start (Merker `berechtigungenGefragt`) + Abschnitt in Einstellungen, Hilfe bei "abgelehnt".
+  Nur kostenlose Modelle (Einstellung `kiNurKostenlos`, Standard an; ModellInfo.kostenlos: Gemini nur Flash/Gemma, Mistral ohne Large/Medium,
+  OpenRouter :free/Preis 0, Groq alle). "Automatisch" nimmt immer ein kostenloses. Abschaltbar in den KI-Einstellungen (mit Warnung).
 - Offen: A/B-Wochen werden noch nicht unterstützt. Mit echten Schlüsseln noch nicht geprüft (nur simuliert). JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

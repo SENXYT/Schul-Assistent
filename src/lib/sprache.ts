@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { istAndroid, istInstalliert, istIOS } from './platform'
+import { wiederErlaubenHilfe } from './berechtigungen'
 
 // Spracheingabe – zwei Wege:
 // 1. "Groq Whisper": Das Mikrofon nimmt in kurzen Stücken auf, jedes Stück geht an Groq
@@ -57,7 +58,7 @@ function fehlerText(code: string): string {
   switch (code) {
     case 'not-allowed':
     case 'service-not-allowed':
-      return 'Kein Zugriff auf das Mikrofon oder die Spracherkennung. Bitte in den Browser-Einstellungen das Mikrofon für diese Seite erlauben.'
+      return 'Kein Zugriff auf das Mikrofon oder die Spracherkennung. ' + wiederErlaubenHilfe('Mikrofon')
     case 'network':
       return 'Die Spracherkennung des Browsers braucht Internet (oder ist gestört). Tipp: Groq-Schlüssel einrichten.'
     case 'audio-capture':
@@ -336,7 +337,7 @@ export function useSpracheingabe(beiText: (text: string) => void) {
         const name = (f as Error).name
         setFehler(
           name === 'NotAllowedError'
-            ? 'Kein Zugriff auf das Mikrofon. Bitte in den Browser-Einstellungen das Mikrofon für diese Seite erlauben.'
+            ? 'Kein Zugriff auf das Mikrofon. ' + wiederErlaubenHilfe('Mikrofon')
             : name === 'NotFoundError'
               ? 'Kein Mikrofon gefunden.'
               : 'Die Aufnahme konnte nicht gestartet werden: ' + (f as Error).message,
