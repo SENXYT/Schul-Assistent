@@ -56,6 +56,9 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
 - Vor dem Hochladen `npm run build` ausführen, er muss fehlerfrei durchlaufen.
 - Am Ende: hochladen (veröffentlicht automatisch), Link geben, sagen was auf Android und iPad zu testen ist,
   und unter STAND 2–3 Zeilen ergänzen (was fertig ist, offene Probleme).
+- Hochladen heißt: nach fehlerfreiem `npm run build` und eigenem Test im Browser direkt in `main` pushen
+  (der Nutzer erlaubt das ausdrücklich, ohne jedes Mal nachzufragen). Danach prüfen, ob die Veröffentlichung
+  (GitHub Actions) erfolgreich war. Der Nutzer testet auf dem echten Gerät, Fehler werden danach behoben.
 - Wenn etwas auf einer Plattform nicht geht: ehrlich sagen und eine Alternative vorschlagen.
 
 ## Stand
@@ -71,6 +74,8 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   Kalenderdatei (.ics, src/lib/webuntis.ts) inkl. Auswahl, für welche Fächer die App genutzt wird (Fach.nutzen,
   `wirdGenutzt()`): nicht genutzte Fächer in späteren Schritten NICHT anbieten (Mitschrift, Karten, Klausuren).
   Direkte WebUntis-Anmeldung geht im Browser nicht (CORS) → evtl. in der Android-App (Schritt 9).
-  Import nur mit Beispieldatei getestet, nicht mit echter WebUntis-Datei.
+  Import nur mit Beispieldatei getestet, nicht mit echter WebUntis-Datei. Schule des Nutzers: gym-lindlar
+  (WebUntis). Export im Menü nicht gefunden → Anleitung nennt Profil → Freigaben → iCal. Klappt das nicht:
+  in Schritt 9 direkte WebUntis-Anmeldung in der Android-App (natives HTTP, Zugangsdaten nur auf dem Gerät).
 - Offen: A/B-Wochen werden noch nicht unterstützt. Seiten Notizen/Lernen sind noch Platzhalter. Mit echten Schlüsseln noch nicht geprüft (nur simuliert);
   Mistral könnte im Browser per CORS blockiert sein. JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

@@ -96,12 +96,14 @@ export default function WebUntisImport() {
         <p>So bekommst du die Datei:</p>
         <ol className="anleitung">
           <li>WebUntis im Browser öffnen (nicht in der Untis-App) und anmelden.</li>
-          <li>„Mein Stundenplan“ öffnen und eine normale Schulwoche wählen.</li>
-          <li>Über das Export-Symbol „iCal“ bzw. „Kalender (.ics)“ wählen und die Datei speichern.</li>
+          <li>Oben rechts bzw. unten links auf deinen Namen tippen, so kommst du zu deinem Profil.</li>
+          <li>Dort den Reiter „Freigaben“ öffnen und bei „Zugriff über iCal“ den Link erzeugen bzw. öffnen.</li>
+          <li>Den Link im Browser öffnen: Die Kalenderdatei (.ics) wird heruntergeladen.</li>
           <li>Hier unten die Datei auswählen.</li>
         </ol>
         <p className="leise klein">
-          Ob es den Export gibt, entscheidet deine Schule. Fehlt er, trag den Plan unten von Hand ein.
+          Manche Schulen bieten stattdessen in der Stundenplan-Ansicht ein Export-Symbol („iCal“). Gibt es beides nicht,
+          hat deine Schule den Export abgeschaltet – dann trag den Plan unten von Hand ein.
         </p>
 
         <div className="knopfgruppe">
