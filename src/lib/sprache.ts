@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { istAndroid, istInstalliert, istIOS } from './platform'
+import { istAndroid, istInstalliert, istIOS, istNativeApp } from './platform'
 import { wiederErlaubenHilfe } from './berechtigungen'
 
 // Spracheingabe – zwei Wege:
@@ -10,6 +10,8 @@ import { wiederErlaubenHilfe } from './berechtigungen'
 //    Der Ton liegt nur kurz im Arbeitsspeicher und wird NIE auf dem Gerät gespeichert.
 // 2. "Browser": eingebaute Spracherkennung des Browsers (Web Speech API).
 //    Chrome (Android) schickt den Ton dafür an Google, Safari teils an Apple.
+//    In der Android-App: die Spracherkennung von Android selbst (Plugin), weil die
+//    eingebaute Web-Ansicht keine Web Speech API hat.
 // Beides startet NUR, wenn man auf den Knopf tippt, und stoppt beim Verlassen der Seite.
 
 export type SpracheArt = 'automatisch' | 'groq' | 'browser'
@@ -21,7 +23,7 @@ function erkennerKlasse(): any {
   return w.SpeechRecognition || w.webkitSpeechRecognition
 }
 
-const browserKann = Boolean(erkennerKlasse())
+const browserKann = istNativeApp || Boolean(erkennerKlasse())
 const aufnahmeKann = Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== 'undefined'
 
 // Welche Art wird tatsächlich benutzt? (liest Einstellung + ob ein Groq-Schlüssel da ist)
@@ -81,12 +83,14 @@ function befehleUmsetzen(text: string): string {
 const ERFUNDEN = /untertitel|vielen dank (fürs|für's|für das) zuschauen|copyright|swr|zdf|ard|amara\.org|abonniert/i
 
 // Ein Stück Ton an Groq schicken → Text
-async function groqTranskription(ton: Blob, signal: AbortSignal): Promise<string> {
+// dateiName: bei fertigen Dateien (z. B. aus dem Diktiergerät) der echte Name mit Endung
+export async function groqTranskription(ton: Blob, signal?: AbortSignal, dateiName?: string): Promise<string> {
   const schluessel = (await db.einstellungen.get('geheim_schluessel_groq'))?.wert
   if (typeof schluessel !== 'string' || !schluessel) throw new Error('Kein Groq-Schlüssel eingerichtet.')
   const endung = ton.type.includes('mp4') ? 'm4a' : ton.type.includes('ogg') ? 'ogg' : 'webm'
+  const name = dateiName && /\.[a-z0-9]{2,4}$/i.test(dateiName) ? dateiName : `aufnahme.${endung}`
   const form = new FormData()
-  form.append('file', ton, `aufnahme.${endung}`)
+  form.append('file', ton, name)
   form.append('model', 'whisper-large-v3-turbo')
   form.append('language', 'de')
   form.append('temperature', '0')
@@ -187,6 +191,60 @@ export function useSpracheingabe(beiText: (text: string) => void) {
       }
     }
     r.start()
+  }, [])
+
+  // ---------- Weg 1b: Spracherkennung von Android (nur in der App) ----------
+  // Android hört nach jeder Sprechpause auf. Wir prüfen deshalb regelmäßig, ob es noch zuhört,
+  // übernehmen dann den erkannten Satz und starten neu – bis "Aufnahme stoppen" getippt wird.
+  const starteNativ = useCallback(async () => {
+    const { SpeechRecognition } = await import('@capacitor-community/speech-recognition')
+    const { available } = await SpeechRecognition.available()
+    if (!available) throw new Error('Auf diesem Gerät ist keine Spracherkennung eingerichtet (z. B. Google-App fehlt). Tipp: Groq-Schlüssel einrichten.')
+    const recht = await SpeechRecognition.requestPermissions()
+    if (recht.speechRecognition !== 'granted') {
+      throw new Error('Kein Zugriff auf das Mikrofon. Erlauben unter Android-Einstellungen → Apps → Schul-Assistent → Berechtigungen.')
+    }
+    if (!sollLaufen.current) return
+
+    let offen = '' // zuletzt erkannter (noch nicht übernommener) Satz
+    const horcher = await SpeechRecognition.addListener('partialResults', (d) => {
+      offen = d.matches?.[0] ?? offen
+      setZwischentext(offen)
+    })
+    const uebernehmen = () => {
+      const t = befehleUmsetzen(offen.trim())
+      offen = ''
+      setZwischentext('')
+      if (t) beiTextRef.current(t)
+    }
+    const starte = () => SpeechRecognition.start({ language: 'de-DE', partialResults: true, popup: false, maxResults: 1 })
+    await starte()
+
+    let stillSeit = 0
+    const zeitgeber = window.setInterval(async () => {
+      const { listening } = await SpeechRecognition.isListening().catch(() => ({ listening: false }))
+      if (listening) {
+        stillSeit = 0
+        return
+      }
+      // Kurz warten: Das endgültige Ergebnis kommt erst nach dem Ende des Zuhörens
+      if (!stillSeit) stillSeit = Date.now()
+      if (Date.now() - stillSeit < 700) return
+      stillSeit = 0
+      uebernehmen()
+      if (sollLaufen.current) starte().catch(() => {})
+    }, 300)
+
+    aufraeumen.current = () => {
+      clearInterval(zeitgeber)
+      SpeechRecognition.stop().catch(() => {})
+      // letzten Satz noch übernehmen, dann aufräumen
+      setTimeout(() => {
+        uebernehmen()
+        horcher.remove()
+      }, 800)
+      aufraeumen.current = () => {}
+    }
   }, [])
 
   // ---------- Weg 2: Aufnahme in Stücken + Groq Whisper ----------
@@ -308,7 +366,13 @@ export function useSpracheingabe(beiText: (text: string) => void) {
     setFehler('')
     sollLaufen.current = true
     setAktiv(true)
-    if (art === 'browser') {
+    if (art === 'browser' && istNativeApp) {
+      starteNativ().catch((f) => {
+        sollLaufen.current = false
+        setAktiv(false)
+        setFehler((f as Error).message || 'Die Spracherkennung konnte nicht gestartet werden.')
+      })
+    } else if (art === 'browser') {
       try {
         starteBrowser()
       } catch {
@@ -344,7 +408,7 @@ export function useSpracheingabe(beiText: (text: string) => void) {
         )
       })
     }
-  }, [art, starteBrowser, starteGroq])
+  }, [art, starteBrowser, starteGroq, starteNativ])
 
   // Beim Verlassen der Seite oder wenn die App in den Hintergrund geht: Aufnahme beenden
   useEffect(() => {

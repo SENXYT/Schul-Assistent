@@ -2,13 +2,16 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Die App liegt bei GitHub Pages unter /Schul-Assistent/
-export default defineConfig({
-  base: '/Schul-Assistent/',
+// Die App liegt bei GitHub Pages unter /Schul-Assistent/.
+// "npm run build:android" baut mit mode "android": Dann liegen die Dateien in der App selbst
+// (Pfad "./") und der Service Worker wird nicht gebraucht (die App ist ja schon offline).
+export default defineConfig(({ mode }) => ({
+  base: mode === 'android' ? './' : '/Schul-Assistent/',
   plugins: [
     react(),
     // Macht aus der Seite eine installierbare App, die auch offline startet
     VitePWA({
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
@@ -39,4 +42,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))

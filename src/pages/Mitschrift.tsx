@@ -7,6 +7,8 @@ import { datumSchoen, neueNotiz } from '../lib/notizen'
 import { fasseNotizZusammen } from '../lib/zusammenfassung'
 import Markdown from '../components/Markdown'
 import Zusammenfassung from '../components/Zusammenfassung'
+import AutoEintraege from '../components/AutoEintraege'
+import { mitschriftNachbearbeiten, termineAusNotizEintragen } from '../lib/extraktion'
 
 // Eine Mitschrift schreiben oder ansehen. Alles wird sofort beim Tippen gespeichert.
 
@@ -26,6 +28,11 @@ export default function Mitschrift() {
   const [fachWahl, setFachWahl] = useState(false)
   const textfeld = useRef<HTMLTextAreaElement>(null)
   const faecher = useLiveQuery(() => db.faecher.orderBy('name').toArray())
+  const [erkennen, setErkennen] = useState<{ laeuft: boolean; meldung: string }>({ laeuft: false, meldung: '' })
+
+  // Beim Verlassen der Mitschrift im Hintergrund: Fach erkennen (falls noch keins) und
+  // Hausaufgaben/Termine automatisch eintragen (nur wenn sich der Text geändert hat)
+  useEffect(() => () => void mitschriftNachbearbeiten(notizId), [notizId])
 
   // Einmal aus der Datenbank laden (danach arbeiten wir mit dem Zustand hier)
   useEffect(() => {
@@ -109,7 +116,7 @@ export default function Mitschrift() {
           <>
             <h1 className="mitschrift-titel">{notiz.titel.trim() || 'Ohne Titel'}</h1>
             <p className="leise klein">
-              {fach?.name ?? 'Fach gelöscht'} · {datumSchoen(notiz.datum)}
+              {fach?.name ?? (notiz.fachId === 0 ? 'Ohne Fach' : 'Fach gelöscht')} · {datumSchoen(notiz.datum)}
             </p>
             <div style={{ marginTop: 12 }}>
               {notiz.text.trim() ? <Markdown text={mitUmbruechen(notiz.text)} /> : <p className="leise">Noch kein Text.</p>}
@@ -178,6 +185,40 @@ export default function Mitschrift() {
           </div>
         )}
       </section>
+
+      <section className="karte">
+        <h2>Hausaufgaben und Termine</h2>
+        <p className="leise klein">
+          Die KI sucht in der Mitschrift nach Hausaufgaben, Klausuren, Abgaben und Terminen und trägt sie unter „Termine“ ein
+          (passiert auch automatisch, wenn du die Mitschrift verlässt). Doppelte Einträge werden vermieden.
+        </p>
+        <div className="knopfgruppe">
+          <button
+            className="knopf"
+            disabled={erkennen.laeuft || notiz.text.trim().length < 20}
+            onClick={async () => {
+              setErkennen({ laeuft: true, meldung: '' })
+              try {
+                const e = await termineAusNotizEintragen({ ...notiz, id: notizId })
+                const n = e.eingetragen.length
+                setErkennen({
+                  laeuft: false,
+                  meldung:
+                    (n === 0 ? 'Nichts Neues gefunden.' : `${n} ${n === 1 ? 'Eintrag' : 'Einträge'} eingetragen.`) +
+                    (e.doppelt ? ` ${e.doppelt} schon vorhanden.` : ''),
+                })
+              } catch (f) {
+                setErkennen({ laeuft: false, meldung: 'Fehler: ' + (f as Error).message })
+              }
+            }}
+          >
+            {erkennen.laeuft ? 'Sucht …' : 'Jetzt erkennen'}
+          </button>
+        </div>
+        {erkennen.meldung && <p className="meldung">{erkennen.meldung}</p>}
+      </section>
+
+      <AutoEintraege notizId={notizId} />
 
       <section className="karte">
         <h2>Zusammenfassung</h2>

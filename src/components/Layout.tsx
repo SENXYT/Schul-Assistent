@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import SchnellKnopf from './SchnellKnopf'
+import TeilenEmpfang from './TeilenEmpfang'
 
 // Die Menüpunkte. Auf breiten Bildschirmen (Querformat) als Leiste links,
 // auf schmalen (Hochformat, Split View) als Leiste unten.
@@ -32,6 +33,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <SchnellKnopf />
+      <TeilenEmpfang />
     </div>
   )
 }

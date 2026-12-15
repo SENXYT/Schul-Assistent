@@ -13,7 +13,8 @@ interface PlanFach {
   nutzen: boolean // Sport braucht keine Mitschriften → anfangs aus
 }
 
-const FAECHER: PlanFach[] = [
+// Wird auch beim WebUntis-Abgleich benutzt, um Kürzel wie "PH" einem Fach zuzuordnen
+export const FAECHER: PlanFach[] = [
   { kuerzel: 'D', name: 'Deutsch', kurs: 'GK', nutzen: true },
   { kuerzel: 'E', name: 'Englisch', kurs: 'LK', nutzen: true },
   { kuerzel: 'I', name: 'Italienisch', kurs: 'GK', nutzen: true },
@@ -70,10 +71,10 @@ export async function meinenPlanEinfuegen(): Promise<void> {
     for (const [i, pf] of FAECHER.entries()) {
       const alt = vorhanden.find((f) => f.name.trim().toLowerCase() === pf.name.toLowerCase())
       if (alt?.id !== undefined) {
-        await db.faecher.update(alt.id, { kurs: pf.kurs })
+        await db.faecher.update(alt.id, { kurs: pf.kurs, kuerzel: alt.kuerzel ?? pf.kuerzel })
         idNachKuerzel.set(pf.kuerzel, alt.id)
       } else {
-        const neu: Fach = { name: pf.name, kurs: pf.kurs, farbe: FACH_FARBEN[i % FACH_FARBEN.length], nutzen: pf.nutzen }
+        const neu: Fach = { name: pf.name, kurs: pf.kurs, farbe: FACH_FARBEN[i % FACH_FARBEN.length], nutzen: pf.nutzen, kuerzel: pf.kuerzel }
         idNachKuerzel.set(pf.kuerzel, (await db.faecher.add(neu)) as number)
       }
     }

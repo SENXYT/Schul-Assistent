@@ -92,7 +92,7 @@ export default function Notizen() {
                   <Link to={`/notizen/${n.id}`} className="notiz-zeile" style={{ borderLeftColor: fach?.farbe ?? 'var(--rand)' }}>
                     <span className="notiz-titel">{notizTitel(n)}</span>
                     <span className="leise klein">
-                      {fach?.name ?? 'Fach gelöscht'} · {datumSchoen(n.datum)}
+                      {fach?.name ?? (n.fachId === 0 ? 'Ohne Fach' : 'Fach gelöscht')} · {datumSchoen(n.datum)}
                     </span>
                   </Link>
                 </li>

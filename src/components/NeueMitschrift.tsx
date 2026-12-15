@@ -66,9 +66,15 @@ export default function NeueMitschrift() {
                 </button>
               ))}
             </div>
-            <button className="knopf" onClick={() => setWaehlen(false)}>
-              Abbrechen
-            </button>
+            <div className="knopfgruppe">
+              {/* Fach 0 = noch ohne Fach: Beim Verlassen der Mitschrift ordnet die KI es nach dem Inhalt zu */}
+              <button className="knopf" onClick={() => anlegen(0)}>
+                Ohne Fach (KI erkennt es)
+              </button>
+              <button className="knopf" onClick={() => setWaehlen(false)}>
+                Abbrechen
+              </button>
+            </div>
           </div>
         </div>
       )}

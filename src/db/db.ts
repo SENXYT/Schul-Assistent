@@ -11,6 +11,7 @@ export interface Fach {
   // Für dieses Fach die App nutzen? Fehlt das Feld (ältere Daten), gilt: ja.
   // Nicht genutzte Fächer stehen nur im Stundenplan, werden aber sonst nirgends angeboten.
   nutzen?: boolean
+  kuerzel?: string // Kürzel in WebUntis, z. B. "M" (seit Schritt 9, für den Abgleich)
 }
 
 // Hilfsfunktion: wird das Fach in der App genutzt?
@@ -25,6 +26,9 @@ export interface Notiz {
   titel: string
   text: string
   erstelltAm: number // Zeitstempel in Millisekunden
+  // Seit Schritt 9:
+  quelle?: 'geteilt-text' | 'geteilt-audio' // per Android-Teilen-Menü hereingekommen
+  erkanntFuer?: string // Fingerabdruck des Textes, für den schon Termine erkannt wurden
 }
 
 export interface Karte {
@@ -54,6 +58,11 @@ export interface Termin {
   // Nur bei Klausuren (seit Schritt 8, ohne neue DB-Version, weil nicht durchsucht wird):
   themen?: string // Themen der Klausur, eins pro Zeile
   lernplan?: LernSchritt[]
+  // Seit Schritt 9 (automatisch eingetragene Einträge):
+  quelle?: 'untis' | 'mitschrift' // woher der Eintrag kommt (fehlt = von Hand)
+  untisId?: string // Nummer in WebUntis (verhindert doppelte Einträge)
+  notizId?: number // aus welcher Mitschrift erkannt
+  pruefen?: boolean // automatisch eingetragen und noch nicht angesehen → Hinweis auf Start
 }
 
 // Ein Schritt im Lernplan einer Klausur
@@ -71,6 +80,20 @@ export interface Stunde {
   stunde: number // 1 = 1. Stunde, 2 = 2. Stunde …
   fachId: number
   raum?: string
+}
+
+// Eine konkrete Stunde an einem bestimmten Tag – kommt aus dem WebUntis-Abgleich (nur Android-App).
+// Enthält auch Ausfälle und Vertretungen. Wird bei jedem Abgleich komplett ersetzt.
+export interface PlanStunde {
+  id?: number
+  datum: string // "2026-12-15"
+  beginn: string // "07:35"
+  ende: string
+  fachId?: number // passendes Fach in der App (falls gefunden)
+  fachText: string // so heißt das Fach in WebUntis
+  raum: string
+  art: 'normal' | 'entfall' | 'vertretung' | 'geaendert'
+  info: string // Vertretungstext usw.
 }
 
 // Einfacher Speicher für Einstellungen: Schlüssel → Wert
@@ -95,6 +118,7 @@ export const db = new Dexie('schul-assistent') as Dexie & {
   einstellungen: EntityTable<Einstellung, 'schluessel'>
   kiCache: EntityTable<KiCache, 'schluessel'>
   stunden: EntityTable<Stunde, 'id'>
+  planStunden: EntityTable<PlanStunde, 'id'>
 }
 
 // Version 1 des Datenbank-Aufbaus. "++id" = Nummer wird automatisch vergeben,
@@ -115,4 +139,10 @@ db.version(2).stores({
 // Version 3: Stundenplan. "[tag+stunde]" = schnelle Suche nach Tag und Stunde zusammen
 db.version(3).stores({
   stunden: '++id, [tag+stunde], fachId',
+})
+
+// Version 4 (Schritt 9): konkrete Stunden aus WebUntis, Termine nach WebUntis-Nummer und Mitschrift findbar
+db.version(4).stores({
+  planStunden: '++id, datum, fachId',
+  termine: '++id, fachId, datum, art, erledigt, untisId, notizId',
 })

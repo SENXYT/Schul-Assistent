@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, wirdGenutzt, type Fach, type Stunde, type Termin } from '../db/db'
+import { db, wirdGenutzt, type Fach, type PlanStunde, type Stunde, type Termin } from '../db/db'
 import { heuteISO } from '../lib/notizen'
 import { passendesFach, useJetzt } from '../lib/stundenplan'
 import { alsISO, ARTEN, GRUPPEN, gruppeVon, naechsteStunde } from '../lib/termine'
 import TerminZeile from '../components/TerminZeile'
+import AutoEintraege from '../components/AutoEintraege'
 
 // Seite "Termine": Hausaufgaben, Klausuren und sonstige Termine eintragen und abhaken.
 
@@ -33,7 +35,21 @@ export default function Termine() {
     termine: await db.termine.orderBy('datum').toArray(),
     faecher: await db.faecher.orderBy('name').toArray(),
     stunden: await db.stunden.toArray(),
+    plan: await db.planStunden.toArray(), // echter Plan aus WebUntis (nur Android-App)
   }))
+
+  // "#/termine?id=5" öffnet gleich das Formular zum Ändern (z. B. von "Automatisch eingetragen")
+  const [parameter, setParameter] = useSearchParams()
+  const oeffnen = Number(parameter.get('id'))
+  useEffect(() => {
+    if (!oeffnen) return
+    db.termine.get(oeffnen).then((t) => {
+      if (t) bearbeiten(t)
+      setParameter({}, { replace: true })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [oeffnen])
+
   if (!daten) return null
 
   const fachNachId = new Map(daten.faecher.map((f) => [f.id, f]))
@@ -44,7 +60,7 @@ export default function Termine() {
   // Datum = nächste Stunde in diesem Fach (typisch für Hausaufgaben)
   function neu() {
     const fach = info ? passendesFach(info, jetzt) : undefined
-    const datum = (fach?.id !== undefined && naechsteStunde(fach.id, daten!.stunden)) || tagePlus(1)
+    const datum = (fach?.id !== undefined && naechsteStunde(fach.id, daten!.stunden, new Date(), daten!.plan)) || tagePlus(1)
     setEntwurf({ art: 'hausaufgabe', fachId: fach?.id, titel: '', notiz: '', datum })
   }
 
@@ -59,8 +75,10 @@ export default function Termine() {
           </button>
         </div>
       ) : (
-        <Formular entwurf={entwurf} setEntwurf={setEntwurf} faecher={daten.faecher} stunden={daten.stunden} />
+        <Formular entwurf={entwurf} setEntwurf={setEntwurf} faecher={daten.faecher} stunden={daten.stunden} plan={daten.plan} />
       )}
+
+      <AutoEintraege />
 
       <section className="karte">
         <h2>Offen</h2>
@@ -115,6 +133,8 @@ export default function Termine() {
 
   function bearbeiten(t: Termin) {
     setEntwurf({ id: t.id, art: t.art, fachId: t.fachId, titel: t.titel, notiz: t.notiz ?? '', datum: t.datum })
+    // Wer einen automatischen Eintrag ändert, hat ihn gesehen
+    if (t.pruefen && t.id !== undefined) db.termine.update(t.id, { pruefen: false })
     document.querySelector('.inhalt')?.scrollTo({ top: 0 })
   }
 }
@@ -126,14 +146,15 @@ interface FormularProps {
   setEntwurf: (e: Entwurf | null) => void
   faecher: Fach[]
   stunden: Stunde[]
+  plan: PlanStunde[]
 }
 
-function Formular({ entwurf: e, setEntwurf, faecher, stunden }: FormularProps) {
+function Formular({ entwurf: e, setEntwurf, faecher, stunden, plan }: FormularProps) {
   const [fehler, setFehler] = useState('')
   const aendern = (felder: Partial<Entwurf>) => setEntwurf({ ...e, ...felder })
   // Nur genutzte Fächer anbieten (und das schon gewählte, falls es nicht mehr genutzt wird)
   const auswahl = faecher.filter((f) => wirdGenutzt(f) || f.id === e.fachId)
-  const naechste = e.fachId !== undefined ? naechsteStunde(e.fachId, stunden) : undefined
+  const naechste = e.fachId !== undefined ? naechsteStunde(e.fachId, stunden, new Date(), plan) : undefined
 
   async function speichern() {
     if (!e.titel.trim()) return setFehler('Bitte trage ein, was zu tun ist.')
@@ -169,7 +190,7 @@ function Formular({ entwurf: e, setEntwurf, faecher, stunden }: FormularProps) {
               className={`knopf klein-knopf ${e.fachId === f.id ? 'aktiv' : ''}`}
               onClick={() => {
                 // Beim Fachwechsel einer Hausaufgabe gleich die nächste Stunde als Datum nehmen
-                const datum = e.art === 'hausaufgabe' && e.id === undefined ? naechsteStunde(f.id!, stunden) : undefined
+                const datum = e.art === 'hausaufgabe' && e.id === undefined ? naechsteStunde(f.id!, stunden, new Date(), plan) : undefined
                 aendern({ fachId: f.id, ...(datum ? { datum } : {}) })
               }}
             >

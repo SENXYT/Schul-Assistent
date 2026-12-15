@@ -108,4 +108,12 @@ Später: Abi-Rechner NRW, Operatoren-Trainer, Probeklausuren, Wochenrückblick, 
   Karte "Einrichtung" auf Start beim ersten Start (Merker `berechtigungenGefragt`) + Abschnitt in Einstellungen, Hilfe bei "abgelehnt".
   Nur kostenlose Modelle (Einstellung `kiNurKostenlos`, Standard an; ModellInfo.kostenlos: Gemini nur Flash/Gemma, Mistral ohne Large/Medium,
   OpenRouter :free/Preis 0, Groq alle). "Automatisch" nimmt immer ein kostenloses. Abschaltbar in den KI-Einstellungen (mit Warnung).
+- Schritt 9 fertig (ohne Test auf echtem Gerät): Capacitor 9 (android/, `npm run build:android`, Node 24 nötig), APK per
+  .github/workflows/android.yml als Release `android-app` (Link in Einstellungen). Eigene Java-Plugins in android/app/src/main/java/de/schulassistent/app:
+  Teilen (Text + Audio im Teilen-Menü → src/lib/teilen.ts: Whisper → Mitschrift → Fach → Termine), Untis (WebUntis JSON-RPC + Hausaufgaben/Klausuren-API,
+  Passwort per Android-Keystore, WorkManager 30/60/180 Min., Benachrichtigung; Daten als Datei → src/lib/untis.ts übernimmt in DB, Tabelle `planStunden`, DB-Version 4).
+  Gemeinsam (Web + App): src/lib/fachZuordnung.ts (Plan → sonst KI), src/lib/extraktion.ts (Termine aus Mitschrift, automatisch beim Verlassen, `istDuplikat`),
+  AutoEintraege (Termin.pruefen) auf Start/Termine/Mitschrift, `naechsteStunden()` beachtet Ausfälle. Android-Spracherkennung per Plugin.
+  Offen: WebUntis-Abgleich und Teilen nur kompiliert, nicht gegen echtes WebUntis/Gerät getestet (WebUntis-Antworten nach Doku/Bibliotheken angenommen).
+  Signatur-Schlüssel als GitHub-Geheimnis KEYSTORE_BASE64/KEYSTORE_PASSWORT noch nicht hinterlegt → bis dahin Updates nur nach Deinstallieren.
 - Offen: A/B-Wochen werden noch nicht unterstützt. Mit echten Schlüsseln noch nicht geprüft (nur simuliert). JS-Bündel ist groß (~250 kB gzip) → später aufteilen.

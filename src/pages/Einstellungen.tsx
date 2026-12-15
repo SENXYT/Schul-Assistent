@@ -6,6 +6,13 @@ import KiTest from '../components/KiTest'
 import Berechtigungen from '../components/Berechtigungen'
 import { db } from '../db/db'
 import { EINSTELLUNG_SPRACHE, useSpracheArt, type SpracheArt } from '../lib/sprache'
+import UntisEinstellungen from '../components/UntisEinstellungen'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { EINSTELLUNG_AUTO_ERKENNEN } from '../lib/extraktion'
+import { istNativeApp } from '../lib/platform'
+
+// Hier liegt die Android-App (wird bei jeder Änderung von GitHub Actions neu gebaut)
+const APK_LINK = 'https://github.com/SENXYT/Schul-Assistent/releases/latest/download/schul-assistent.apk'
 
 export default function Einstellungen() {
   const [thema, setThemaState] = useState<Thema>(ladeThema())
@@ -68,6 +75,33 @@ export default function Einstellungen() {
         {meldung && <p className="meldung">{meldung}</p>}
       </section>
 
+      {!istNativeApp && (
+        <section className="karte">
+          <h2>Android-App</h2>
+          <p>
+            Die Android-App kann zusätzlich: im Teilen-Menü erscheinen (Text und Aufnahmen aus dem Diktiergerät), sich mit WebUntis
+            abgleichen (auch im Hintergrund, mit Benachrichtigung) und die Spracherkennung von Android nutzen.
+          </p>
+          <div className="knopfgruppe">
+            <a className="knopf haupt link-knopf" href={APK_LINK}>
+              Android-App herunterladen (APK)
+            </a>
+          </div>
+          <p className="leise klein">
+            Installieren: Datei öffnen, „Aus dieser Quelle zulassen“ erlauben, „Installieren“. Updates genauso (die Daten bleiben).
+            Die Daten der App sind getrennt von dieser Web-App – zum Umziehen hier „Sicherung herunterladen“ und in der App „Sicherung
+            einspielen“.
+          </p>
+        </section>
+      )}
+
+      <section className="karte">
+        <h2>WebUntis-Abgleich</h2>
+        <UntisEinstellungen />
+      </section>
+
+      <AutoErkennenEinstellung />
+
       <section className="karte">
         <h2>KI-Anbieter</h2>
         <KiEinstellungen />
@@ -88,6 +122,29 @@ export default function Einstellungen() {
   )
 }
 
+// Termine automatisch aus Mitschriften erkennen?
+function AutoErkennenEinstellung() {
+  const an = useLiveQuery(async () => (await db.einstellungen.get(EINSTELLUNG_AUTO_ERKENNEN))?.wert !== false)
+  if (an === undefined) return null
+  return (
+    <section className="karte">
+      <h2>Termine aus Mitschriften</h2>
+      <label className="zeile" style={{ gap: 10 }}>
+        <input
+          type="checkbox"
+          className="haken"
+          checked={an}
+          onChange={(e) => db.einstellungen.put({ schluessel: EINSTELLUNG_AUTO_ERKENNEN, wert: e.target.checked })}
+        />
+        <span>Hausaufgaben und Termine automatisch erkennen, wenn ich eine Mitschrift verlasse</span>
+      </label>
+      <p className="leise klein">
+        Kostet pro geänderter Mitschrift eine KI-Anfrage. Ausgeschaltet geht es weiter über „Jetzt erkennen“ in jeder Mitschrift.
+      </p>
+    </section>
+  )
+}
+
 // Welche Spracherkennung soll die Spracheingabe nutzen?
 function SpracheEinstellung() {
   const { art, gewaehlt, geladen } = useSpracheArt()
@@ -95,7 +152,7 @@ function SpracheEinstellung() {
   const wahl: { id: SpracheArt; name: string }[] = [
     { id: 'automatisch', name: 'Automatisch' },
     { id: 'groq', name: 'Groq Whisper' },
-    { id: 'browser', name: 'Browser' },
+    { id: 'browser', name: istNativeApp ? 'Android' : 'Browser' },
   ]
   return (
     <section className="karte">
@@ -122,7 +179,9 @@ function SpracheEinstellung() {
         {art === 'groq'
           ? 'Benutzt gerade: Groq Whisper.'
           : art === 'browser'
-            ? 'Benutzt gerade: Spracherkennung des Browsers.'
+            ? istNativeApp
+              ? 'Benutzt gerade: Spracherkennung von Android.'
+              : 'Benutzt gerade: Spracherkennung des Browsers.'
             : 'Fehler: Die gewählte Spracheingabe geht auf diesem Gerät nicht (Groq-Schlüssel fehlt oder Browser kann es nicht).'}
       </p>
     </section>
